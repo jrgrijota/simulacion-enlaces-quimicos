@@ -41,9 +41,11 @@ const COVALENT_CRYSTALS = {
         bonds: [{ a: 'C', b: 'C', max: 1.7 }],
         cn: 'Cada átomo de C está unido a <b>4 C</b> formando un tetraedro.',
         bondText: 'Todo el cristal es una única red de enlaces covalentes en las tres direcciones.',
-        props: ['El material natural más duro', 'No conduce la electricidad', 'Punto de fusión ≈ 3550 °C'],
+        props: ['El material natural más duro', 'No conduce la electricidad', 'Funde a ≈ 3550 °C, pero solo a presión muy alta'],
         transition: { T: 3550, verb: 'funde' },
         conducts: false,
+        // Corrección de la mesa de revisión (2026-11-28): a presión normal el diamante no funde
+        note: 'A presión normal el diamante no llega a fundir: antes se transforma en grafito (o arde si hay aire).',
     },
     graphite: {
         name: 'Grafito',

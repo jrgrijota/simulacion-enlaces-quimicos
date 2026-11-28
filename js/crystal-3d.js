@@ -49,21 +49,25 @@ function chargeSuperscript(q) {
 // ── Proyección ────────────────────────────────────────────────
 function _crystal3DCamera() {
     const sc = crystal3DScene;
-    const btmReserve = 66;
     let rMax = 0;
     for (const k in sc.species) rMax = Math.max(rMax, sc.species[k].r);
     const ext   = sc.radius + rMax;
     const D     = ext * 4;                       // distancia de la cámara
-    const avail = min(width * 0.92, (height - btmReserve) * 1.0);
+    const V     = VISTA3D;                       // círculo del modelo (escena.js)
+    const avail = V.r * 1.62;
     return {
-        cx: width / 2,
-        cy: (height - btmReserve) / 2 + 6,
+        cx: V.cx,
+        cy: V.cy,
         scale: (avail / (2 * ext)) * (D - ext) / D, // el punto más cercano cabe
         D,
         cy_: cos(crystal3DYaw), sy_: sin(crystal3DYaw),
         cp: cos(crystal3DPitch), sp: sin(crystal3DPitch),
     };
 }
+// Círculo del modelo donde se dibuja la celda (lo fija escena.js)
+let VISTA3D = { cx: 0, cy: 0, r: 200 };
+// Colores de las líneas según el fondo del modelo (claro u oscuro)
+function _lineas3D() { return THEME.fun === true && THEME.modelBg === '#111e2a' || THEME.modelBg === '#000000' ? [203, 213, 225] : [60, 80, 100]; }
 
 // x, y, z (Å; z vertical) → { sx, sy, depth, f }
 function _crystal3DProject(x, y, z, cam) {
@@ -105,7 +109,8 @@ function drawCrystal3D() {
     const shade = d => map(d, -ext, ext, 1, 0.45, true);
 
     // Aristas de la celda (detrás de todo, discontinuas)
-    stroke(148, 163, 184, 70);
+    const LC = _lineas3D();
+    stroke(LC[0], LC[1], LC[2], 70);
     strokeWeight(1.2);
     drawingContext.setLineDash([5, 5]);
     for (const [a, b] of sc.edges) {
@@ -146,7 +151,7 @@ function drawCrystal3D() {
             const lit = hasSel && !b.weak && (b.i === crystal3DSelected || b.j === crystal3DSelected);
             const k = shade(it.depth) * it.k;
             if (b.weak) {
-                stroke(148, 163, 184, (hasSel ? 25 : 90) * k);
+                stroke(LC[0], LC[1], LC[2], (hasSel ? 25 : 90) * k);
                 strokeWeight(1.2 * pa.f);
                 drawingContext.setLineDash([3, 4]);
                 line(pa.sx, pa.sy, pb.sx, pb.sy);
@@ -155,7 +160,7 @@ function drawCrystal3D() {
                 stroke(251, 191, 36, 230 * it.k); strokeWeight(3.2 * pa.f);
                 _bondLine(pa, pb, b.double);
             } else {
-                stroke(203, 213, 225, (hasSel ? 40 : 150) * k); strokeWeight(2.4 * pa.f);
+                stroke(LC[0], LC[1], LC[2], (hasSel ? 40 : 150) * k); strokeWeight(2.4 * pa.f);
                 _bondLine(pa, pb, b.double);
             }
         } else if (it.type === 'ghost') {
@@ -178,7 +183,6 @@ function drawCrystal3D() {
         drawingContext.setLineDash([]);
     }
 
-    _drawCrystal3DHud(hasSel);
 }
 
 // Enlace simple o doble (dos líneas paralelas en pantalla)
@@ -220,6 +224,7 @@ function _drawCrystal3DSphere(p, spKey, light, alphaK, ghost) {
     ctx.beginPath();
     ctx.arc(p.sx, p.sy, r, 0, Math.PI * 2);
     ctx.fill();
+    ctx.strokeStyle = `rgba(7,26,43,${0.85 * alphaK})`; ctx.lineWidth = Math.max(1, r * 0.09); ctx.stroke();
 
     // Símbolo (y carga) si la esfera es suficientemente grande
     if (r >= 11 && alphaK > 0.5) {
@@ -237,39 +242,10 @@ function _drawCrystal3DSphere(p, spKey, light, alphaK, ghost) {
     }
 }
 
-// Ayuda superior y leyenda de especies
-function _drawCrystal3DHud(hasSel) {
-    const sc = crystal3DScene;
-    noStroke();
-    fill(100, 116, 139);
-    textAlign(CENTER, TOP);
-    textSize(11);
-    text(hasSel ? i18n.t('Haz clic en el fondo para quitar el resaltado')
-                : i18n.t('Arrastra para girar · Haz clic en un {unidad} para ver sus vecinos', { unidad: i18n.t(sc.unit || 'átomo') }),
-         width / 2, 14);
-
-    let y = 18;
-    textAlign(LEFT, CENTER);
-    for (const key of sc.legend) {
-        const sp = sc.species[key];
-        fill(color(sp.color));
-        circle(24, y + 8, 12);
-        fill(203, 213, 225);
-        textSize(12); textStyle(BOLD);
-        const name = sp.sym + (sp.supUnicode || '');
-        text(name, 36, y + 8);
-        const nameW = textWidth(name);
-        textStyle(NORMAL);
-        fill(100, 116, 139);
-        text(i18n.t(sp.label), 36 + nameW + 8, y + 8);
-        y += 20;
-    }
-}
-
 // ── Selección del entorno ─────────────────────────────────────
 function _crystal3DPick(mx, my) {
     const sc = crystal3DScene;
-    const cam = _crystal3DCamera();
+    const cam = crystal3DCam || _crystal3DCamera();
     let best = -1, bestDepth = Infinity;
     for (let i = 0; i < crystal3DProj.length; i++) {
         const p = crystal3DProj[i];
@@ -299,112 +275,29 @@ function sceneGhosts(scene, extAtoms, idx, isNeighbor) {
     return out;
 }
 
-// ── Interacción (llamada desde los manejadores de p5) ─────────
-function crystal3DActive() {
-    if (!crystal3DScene) return false;
-    if (currentMode === 'IONIC')    return ionicCrystalMode && ionicView === '3d';
-    if (currentMode === 'COVALENT') return typeof covCrystalMode !== 'undefined' && covCrystalMode;
-    return false;
+// ── Interacción (la llama escena.js con las coordenadas del lienzo) ──
+function crystal3DActive() { return !!crystal3DScene && typeof vista3D === 'function' && vista3D(); }
+function crystal3DMousePressed(x, y) {
+    if (!crystal3DActive()) return false;
+    const V = VISTA3D;
+    if (Math.hypot(x - V.cx, y - V.cy) > V.r) return false;
+    crystal3DDrag = { x, y, moved: false };
+    return true;
 }
-
-function _overCrystalButtons() {
-    for (const r of [_crystalBackBtnBounds, _crystalPauseBtnBounds]) {
-        if (r && mouseX >= r.x && mouseX <= r.x + r.w && mouseY >= r.y && mouseY <= r.y + r.h) return true;
-    }
-    return false;
-}
-
-function crystal3DMousePressed() {
-    if (!crystal3DActive()) return;
-    if (mouseX < 0 || mouseY < 0 || mouseX > width || mouseY > height) return;
-    if (_overCrystalButtons()) return;
-    crystal3DDrag = { x: mouseX, y: mouseY, moved: false };
-}
-
-function crystal3DMouseDragged() {
-    if (!crystal3DDrag) return true;
-    const dx = mouseX - crystal3DDrag.x, dy = mouseY - crystal3DDrag.y;
-    if (!crystal3DDrag.moved && abs(dx) + abs(dy) < 4) return false;
+function crystal3DMouseDragged(x, y) {
+    if (!crystal3DDrag) return false;
+    const dx = x - crystal3DDrag.x, dy = y - crystal3DDrag.y;
+    if (!crystal3DDrag.moved && abs(dx) + abs(dy) < 4) return true;
     crystal3DDrag.moved = true;
     crystal3DYaw  += dx * 0.01;
     crystal3DPitch = constrain(crystal3DPitch + dy * 0.01, -1.45, 1.45);
-    crystal3DDrag.x = mouseX; crystal3DDrag.y = mouseY;
-    if (crystal3DAutoRotate) {
-        crystal3DAutoRotate = false;
-        if (elChkAutoRotate) elChkAutoRotate.elt.checked = false;
-    }
-    if (!isLooping()) redraw();
-    return false; // evita el desplazamiento de la página en pantallas táctiles
+    crystal3DDrag.x = x; crystal3DDrag.y = y;
+    crystal3DAutoRotate = false;
+    return true;
 }
-
-function crystal3DMouseReleased() {
+function crystal3DMouseReleased(x, y) {
     if (!crystal3DDrag) return;
     const wasClick = !crystal3DDrag.moved;
     crystal3DDrag = null;
-    if (wasClick) {
-        selectCrystal3DAtom(_crystal3DPick(mouseX, mouseY));
-        if (!isLooping()) redraw();
-    }
-}
-
-// Casilla "Giro automático" (compartida por los modos iónico y covalente)
-function createAutoRotateCheckbox(parent) {
-    let row = createDiv();
-    row.style('display', 'flex').style('align-items', 'center').style('gap', '8px')
-       .style('cursor', 'pointer').style('padding', '2px 0');
-    elChkAutoRotate = createElement('input');
-    elChkAutoRotate.attribute('type', 'checkbox');
-    elChkAutoRotate.attribute('id', 'chk-autorotate');
-    elChkAutoRotate.style('width', '14px').style('height', '14px').style('cursor', 'pointer')
-                   .style('accent-color', 'var(--accent)');
-    elChkAutoRotate.elt.checked = crystal3DAutoRotate;
-    let lbl = createElement('label', i18n.t('Giro automático'));
-    lbl.attribute('for', 'chk-autorotate');
-    lbl.style('font-size', '11.5px').style('color', 'var(--text-label)')
-       .style('cursor', 'pointer').style('user-select', 'none');
-    row.child(elChkAutoRotate); row.child(lbl);
-    parent.child(row);
-    elChkAutoRotate.elt.addEventListener('change', () => { crystal3DAutoRotate = elChkAutoRotate.elt.checked; });
-}
-
-// ============================================================
-// ADAPTADOR: RED CRISTALINA IÓNICA
-// ============================================================
-let ionicView  = '3d';   // '3d' | '2d'
-let ionic3D    = null;   // buildCrystal3D(ionicStructure)
-let ionic3DExt = null;   // red ampliada (vecinos fuera de la celda)
-
-const ION_BALL_SCALE = 0.55; // radio dibujado / radio iónico (modelo de bolas y varillas)
-
-function initIonicCrystal3D() {
-    ionic3D    = buildCrystal3D(ionicStructure);
-    ionic3DExt = null;
-    const sup = q => chargeSupStr(q).replace('-', '−');
-    const scene = {
-        atoms: ionic3D.ions.map(p => ({ x: p.x, y: p.y, z: p.z, sp: p.kind })),
-        bonds: ionic3D.bonds.map(([i, j]) => ({ i, j })),
-        edges: ionic3D.edges,
-        radius: ionic3D.radius,
-        species: {
-            cat: { sym: ionicCatSym, sup: sup(ionicCatCharge), supUnicode: chargeSuperscript(ionicCatCharge),
-                   color: ionicCatColor, r: ionicStructure.cat.radius * ION_BALL_SCALE, label: 'catión' },
-            an:  { sym: ionicAnSym,  sup: sup(ionicAnCharge),  supUnicode: chargeSuperscript(ionicAnCharge),
-                   color: ionicAnColor,  r: ionicStructure.an.radius * ION_BALL_SCALE,  label: 'anión' },
-        },
-        legend: ['cat', 'an'],
-        unit: 'ion',
-        // Las láminas se aprecian mejor casi de canto
-        pitch: ionicStructure.id === 'cdcl2' ? 0.12 : 0.38,
-        ghosts(idx) {
-            if (!ionic3DExt) {
-                ionic3DExt = buildCrystal3D(Object.assign({}, ionicStructure, {
-                    range3D: ionicStructure.range3D.map(r => [r[0] - 1, r[1] + 1]),
-                }));
-            }
-            const dMax = ionic3D.dMin * 1.12;
-            return sceneGhosts(scene, ionic3DExt.ions.map(q => ({ x: q.x, y: q.y, z: q.z, sp: q.kind })), idx,
-                (a, q) => q.sp !== a.sp && Math.hypot(q.x - a.x, q.y - a.y, q.z - a.z) <= dMax);
-        },
-    };
-    setCrystal3DScene(scene);
+    if (wasClick) selectCrystal3DAtom(_crystal3DPick(x, y));
 }
