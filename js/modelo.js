@@ -7,7 +7,7 @@
 // ═══════════════════════════════════════════════════════════════════
 const SR = [25, 41, 57, 73];                      // radios de las capas (sin escalar)
 const facil = (t) => t < 0 ? 0 : t > 1 ? 1 : 1 - Math.pow(1 - t, 3);
-const supCarga = (q) => !q ? '' : (Math.abs(q) > 1 ? '⁰¹²³⁴⁵⁶⁷⁸⁹'[Math.abs(q)] : '') + (q > 0 ? '⁺' : '⁻');
+const supCarga = (q) => !q ? '' : (Math.abs(q) > 1 ? String(Math.abs(q)).replace(/\d/g, d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]) : '') + (q > 0 ? '⁺' : '⁻');
 const ionTxt = (sym, q) => sym + supCarga(q);
 
 // ── Disposición de los átomos en el círculo ─────────────────────────
@@ -180,7 +180,14 @@ function dibujarAtomos(G) {
     // El último electrón que ha pasado
     if (Q.ultimo && S.modo === 'ionico' && !Q.formado) {
         const o = L.it[Q.ultimo.a];
-        if (o && !o.vacio) T(o.x, o.y - o.R - 30 * k, i18n.t('acaba de pasar de {a} a {b}', { a: Q.atomos[Q.ultimo.de].sym, b: o.a.sym }), { fs: 12.5 * Math.max(k, 0.9), a: 'middle', c: THEME.fun ? CF.cam : THEME.change, sys: true, w: 600 });
+        if (o && !o.vacio) {
+            // Dentro del círculo: se desplaza hacia el centro si no cabe
+            const txt = i18n.t('acaba de pasar de {a} a {b}', { a: Q.atomos[Q.ultimo.de].sym, b: o.a.sym });
+            const op = { fs: 12.5 * Math.max(k, 0.9), a: 'middle', c: THEME.fun ? CF.cam : THEME.change, sys: true, w: 600 };
+            const y = o.y - o.R - 30 * k, med = anchoT(txt, op) / 2;
+            const cuerda = Math.sqrt(Math.max(0, G.r * G.r - (y - G.cy) ** 2)) - 14 * k;
+            T(constrain(o.x, G.cx - cuerda + med, G.cx + cuerda - med), y, txt, op);
+        }
     }
     // Pista para arrastrar
     if (!ESC_MOVIL && activos().length >= 2 && !Q.formado) {

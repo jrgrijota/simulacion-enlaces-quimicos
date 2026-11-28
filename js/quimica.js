@@ -113,7 +113,8 @@ function ponerAtomo(i, sym) {
 // ── Iónico: ceder un electrón ───────────────────────────────────────
 function puedeCeder(de, a) {
     const A = Q.atomos[de], B = Q.atomos[a];
-    return !!(A && B && !A.vacio && !B.vacio && Math.abs(de - a) === 1 && A.e.length > 0);
+    // Como mucho tres electrones de más o de menos: más allá no hay iones con sentido
+    return !!(A && B && !A.vacio && !B.vacio && Math.abs(de - a) === 1 && A.e.length > 0 && A.carga < 3 && B.carga > -3);
 }
 function ceder(de, a) {
     if (!puedeCeder(de, a)) return false;
