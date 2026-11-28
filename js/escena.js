@@ -412,6 +412,7 @@ function actualizarUI() {
     bp.setAttribute('aria-pressed', String(S.pausa)); bp.title = S.pausa ? i18n.t('Seguir') : i18n.t('Pausa');
     const [t1, t2, t3] = frases();
     $('frase').innerHTML = `<strong><span class="solo-ancho">${t1}</span><span class="solo-movil">${t3}</span></strong><br><em>${t2}</em>`;
+    $('frase').title = document.body.classList.contains('cabecera-una-fila') ? (t1 + ' ' + t2).replace(/<[^>]+>/g, '') : '';
     pintarMandos();
 }
 
@@ -420,6 +421,35 @@ function coordsLienzo(e) {
     const cv = document.querySelector('#canvas-container canvas'), r = cv.getBoundingClientRect();
     const t = e.touches && e.touches[0] ? e.touches[0] : (e.changedTouches && e.changedTouches[0]) || e;
     return { x: (t.clientX - r.left) / r.width * CV_W, y: (t.clientY - r.top) / r.height * CV_H };
+}
+// ── Cabecera en una sola fila en pantallas anchas ──
+// La frase guía, Pausa y Reiniciar suben a la fila del título; así la escena
+// gana la altura de una fila. Por debajo de ANCHO_UNA_FILA vuelven a su fila.
+const ANCHO_UNA_FILA = 1400;
+function colocarCabecera() {
+    const una = window.innerWidth >= ANCHO_UNA_FILA;
+    const sup = document.querySelector('.barra-sup'), sus = document.querySelector('.barra-sus'), bot = document.querySelector('.botones-sup');
+    if (($('frase').parentElement === sup) === una) return;
+    document.body.classList.toggle('cabecera-una-fila', una);
+    if (una) {
+        sup.insertBefore($('frase'), bot);
+        bot.insertBefore($('btn-reiniciar'), bot.firstChild);
+        bot.insertBefore($('btn-pausa'), bot.firstChild);
+    } else {
+        sus.appendChild($('frase')); sus.appendChild($('btn-pausa')); sus.appendChild($('btn-reiniciar'));
+    }
+}
+// Encaje de la escena (sustituye al de arranque-comun.js): el sello va en la
+// cabecera, así que debajo de la escena solo se deja un margen pequeño
+function ajustarEscena(cv) {
+    const esc = $('escena'), main = esc.parentElement, cs = getComputedStyle(main);
+    const w = main.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    let s = w / CV_W;
+    if (!ESC_MOVIL) s = Math.min(s, (window.innerHeight - (esc.getBoundingClientRect().top + window.scrollY) - 14) / CV_H);
+    s = Math.max(0.2, s);
+    esc.style.width = Math.floor(CV_W * s) + 'px';
+    esc.style.setProperty('--u', s + 'px');
+    cv.style.width = '100%'; cv.style.height = 'auto';
 }
 function iniciarEventos(cv) {
     document.querySelectorAll('[data-modo]').forEach(b => b.addEventListener('click', () => cambiarModo(b.dataset.modo)));
@@ -485,14 +515,24 @@ function iniciarEventos(cv) {
     $('chk-giro').addEventListener('change', (e) => { S.giro = e.target.checked; });
     // Paneles, pantalla completa, tema recordado
     iniciarPopover('btn-ayuda', 'panel-ayuda');
-    $('check-pantalla').addEventListener('change', (e) => {
+    // Pantalla completa: solo si el navegador (o la web que la contiene) lo permite
+    const bpc = $('btn-pantalla');
+    if (!document.fullscreenEnabled) bpc.hidden = true;
+    bpc.addEventListener('click', () => {
         try {
-            if (e.target.checked && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
-            else if (!e.target.checked && document.fullscreenElement) document.exitFullscreen();
+            if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+            else document.exitFullscreen();
         } catch (err) { /* nada */ }
     });
+    colocarCabecera();
+    window.addEventListener('resize', colocarCabecera);
     if (window.ResizeObserver) { const ro = new ResizeObserver(() => fitCanvas()); document.querySelectorAll('.barra-sup, .barra-sus').forEach(n => ro.observe(n)); }
-    document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) $('check-pantalla').checked = false; setTimeout(fitCanvas, 100); });
+    document.addEventListener('fullscreenchange', () => {
+        const fs = !!document.fullscreenElement, b = $('btn-pantalla');
+        b.setAttribute('aria-pressed', String(fs));
+        b.title = b.ariaLabel = fs ? i18n.t('Salir de pantalla completa') : i18n.t('Pantalla completa');
+        setTimeout(fitCanvas, 100);
+    });
     document.querySelectorAll('.theme-opt').forEach(b => b.addEventListener('click', () => { try { localStorage.setItem('sim-enlaces-tema', b.dataset.theme); } catch (e) { /* nada */ } }));
     const clave = { pizarra: 'dark', dia: 'light', marca: 'marca', contraste: 'contrast' }[temaActual()];
     document.querySelectorAll('.theme-opt').forEach(b => b.classList.toggle('active', b.dataset.theme === clave));

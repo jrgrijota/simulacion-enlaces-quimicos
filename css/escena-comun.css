@@ -42,7 +42,7 @@ body.theme-contrast {
     grid-template-columns: 1fr auto 1fr;
     align-items: center;
     gap: 12px 18px;
-    padding: 10px 18px 6px;
+    padding: 12px 18px 8px;
     position: relative;
     z-index: 30;
 }
@@ -124,7 +124,7 @@ body.theme-contrast {
     display: flex;
     align-items: center;
     gap: 10px 16px;
-    padding: 0 18px 8px;
+    padding: 2px 18px 12px;
 }
 .barra-sus-label { color: var(--muted); font-size: 1rem; }
 .carril .punto {
@@ -152,9 +152,6 @@ body .simulation-panel {
     overflow: visible;
 }
 body .simulation-panel::before { display: none; }
-/* v1.2: si a los lados de la escena sobra sitio, el sello «simulaciencia.es»
-   va en esa esquina y no se reserva una franja debajo (lo decide encajarEscena) */
-body.sello-lateral .simulation-panel { padding-bottom: 10px; }
 .escena { position: relative; margin: 0 auto; container-type: inline-size; --u: 1px; }
 body #canvas-container { display: block; padding: 0; width: 100%; }
 body #canvas-container canvas { display: block; box-shadow: none !important; border-radius: 0; width: 100%; height: auto; }

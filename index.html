@@ -20,7 +20,8 @@
     <link rel="stylesheet" href="css/escena.css">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <script src="js/estadisticas.js" data-sim="sim-enlaces-quimicos"></script>
-    <script src="js/sello.js" data-contenedor="main.simulation-panel" data-esquina="bl"></script>
+    <!-- El sello va en la cabecera, entre Retos y los botones de la derecha (css/escena.css lo coloca) -->
+    <script src="js/sello.js" data-contenedor=".botones-sup"></script>
 </head>
 <body class="escena-enlaces">
     <!-- Tema guardado, antes de pintar: Pizarra (oscuro) por defecto; ?tema=simulaciencia|claro|oscuro|contraste manda -->
@@ -49,6 +50,9 @@
         <div class="botones-sup">
             <button id="btn-ayuda" type="button" class="boton-suelto boton-redondo" aria-expanded="false" aria-controls="panel-ayuda" title="¿Qué es un enlace?" aria-label="¿Qué es un enlace?">?</button>
             <button id="btn-retos" type="button" class="boton-suelto boton-retos" aria-expanded="false" aria-controls="panel-retos"><span aria-hidden="true">★</span> <span class="btn-retos-txt">Retos</span></button>
+            <button id="btn-pantalla" type="button" class="boton-suelto boton-redondo" aria-pressed="false" title="Pantalla completa" aria-label="Pantalla completa">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>
+            </button>
             <button id="theme-btn" class="theme-btn" title="Ajustes" aria-label="Ajustes" aria-expanded="false">
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                     <path d="M19.14,12.94c0.04-0.3,0.06-0.61,0.06-0.94c0-0.32-0.02-0.64-0.07-0.94l2.03-1.58
@@ -65,10 +69,6 @@
                 </svg>
             </button>
             <div id="theme-panel" class="theme-panel" aria-hidden="true">
-                <label class="check-row" for="check-pantalla">
-                    <input type="checkbox" id="check-pantalla">
-                    <span>Pantalla completa</span>
-                </label>
                 <p class="theme-panel-title">Tema visual</p>
                 <div class="theme-options">
                     <button class="theme-opt" data-theme="marca">

@@ -99,3 +99,44 @@ body.theme-contrast .celda-pt.metal, body.theme-contrast .celda-pt.nometal { box
     .mandos-prueba { --col-nom: calc(var(--u) * 84); --col-val: calc(var(--u) * 70); }
     .album-tabla .mat-fila { grid-template-columns: repeat(3, 1fr); }
 }
+
+/* ── Cabecera: sello «simulaciencia.es» y pantalla completa ──
+   El sello (js/sello.js) se mete en .botones-sup y aquí toma la forma de
+   los botones; va entre Retos y pantalla completa / ajustes. */
+.botones-sup { align-items: center; }
+.botones-sup #btn-ayuda, .botones-sup #btn-pausa, .botones-sup #btn-reiniciar { order: 0; }
+.botones-sup #btn-retos { order: 1; }
+.botones-sup .sc-sello {
+    order: 2; position: static !important; transform: none !important; opacity: 1;
+    height: 40px; box-sizing: border-box; padding: 0 14px 0 10px; gap: 7px;
+    border-radius: 999px; border: 1.5px solid var(--line); background: var(--panel);
+    box-shadow: 0 3px 0 var(--boton-sombra); color: var(--title);
+    font: 600 .9rem var(--font-fun); backdrop-filter: none; -webkit-backdrop-filter: none;
+}
+.botones-sup .sc-sello:hover, .botones-sup .sc-sello:focus-visible { border-color: var(--accent); }
+.botones-sup .sc-sello svg { width: 18px; height: 18px; }
+.botones-sup #btn-pantalla { order: 3; color: var(--muted); }
+.botones-sup #btn-pantalla:hover, .botones-sup #btn-pantalla[aria-pressed="true"] { color: var(--accent); }
+.botones-sup #theme-btn { order: 4; }
+.botones-sup .theme-panel { order: 5; }
+body .simulation-panel { padding-bottom: 14px; }
+
+/* Cabecera en una sola fila (pantallas de 1400 px o más, js/escena.js) */
+body.cabecera-una-fila .barra-sup { grid-template-columns: auto auto minmax(0, 1fr) auto; padding-bottom: 10px; }
+body.cabecera-una-fila .barra-sup .sus-info { font-size: .82rem; line-height: 1.25; margin: 0; padding-left: 6px;
+    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+body.cabecera-una-fila .barra-sus { display: none; }
+body.cabecera-una-fila .barra-sup .sus-info br { display: none; }
+body.cabecera-una-fila .barra-sup .sus-info em { margin-left: .3em; }
+body.cabecera-una-fila .marca-sim h1 { font-size: 1.5rem; }
+body.cabecera-una-fila .barra-sup .modos .carril-btn { padding: 0 16px; }
+body.cabecera-una-fila #btn-pausa, body.cabecera-una-fila #btn-reiniciar { width: 40px; padding: 0; }
+body.cabecera-una-fila #btn-pausa .solo-ancho, body.cabecera-una-fila #btn-reiniciar .solo-ancho { display: none; }
+@media (max-width: 1250px) {
+    .botones-sup .sc-sello { width: 40px; padding: 0; justify-content: center; }
+    .botones-sup .sc-sello span { display: none; }
+}
+@media (max-width: 760px) {
+    .botones-sup #btn-pantalla { display: none; }
+    body .simulation-panel { padding-bottom: 14px; }
+}

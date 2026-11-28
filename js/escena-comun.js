@@ -25,7 +25,7 @@
 //                         abrirRetos(), cerrarRetos(), abrirAlbum(), cerrarAlbum()
 // ═══════════════════════════════════════════════════════════════════
 
-const ESCENA_COMUN_VERSION = '1.2';
+const ESCENA_COMUN_VERSION = '1.0';
 
 // ── 1. Constantes ────────────────────────────────────────────────
 const FUENTE_TEXTO = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
@@ -168,13 +168,9 @@ function encajarEscena(cv, ancho, alto, movil) {
     let s = w / ancho;
     if (!movil) {
         const top = esc.getBoundingClientRect().top + window.scrollY;
-        // Primero sin franja para el sello; si no queda hueco a los lados, se reserva
-        const cabe = (reserva) => Math.min(w / ancho, (window.innerHeight - top - reserva) / alto);
-        s = cabe(12);
-        const lateral = (w - ancho * s) / 2 >= 160;
-        if (!lateral) s = cabe(40);
-        document.body.classList.toggle('sello-lateral', lateral);
-    } else document.body.classList.remove('sello-lateral');
+        const h = window.innerHeight - top - 40;
+        s = Math.min(s, h / alto);
+    }
     s = Math.max(0.2, s);
     esc.style.width = Math.floor(ancho * s) + 'px';
     esc.style.setProperty('--u', s + 'px');
