@@ -61,7 +61,7 @@ const geoModelo = () => LAY && LAY.G;
 const POS_PT = { H: [1, 0], Li: [1, 1], Be: [2, 1, 'x'], B: [13, 1, 'x'], C: [14, 1], N: [15, 1], O: [16, 1], F: [17, 1], Na: [1, 2], Mg: [2, 2], Al: [13, 2], Si: [14, 2, 'x'], P: [15, 2, 'x'], S: [16, 2], Cl: [17, 2], K: [1, 3], Ca: [2, 3] };
 const COLX = { 1: 0, 2: 1, 13: 2.35, 14: 3.35, 15: 4.35, 16: 5.35, 17: 6.35 };
 function geoTabla() {
-    const t = LAY.tabla, m = ESC_MOVIL, tw = m ? 40 : 56, th = m ? 24 : 23, gap = m ? 4 : 5;
+    const t = LAY.tabla, m = ESC_MOVIL, tw = m ? 40 : 58, th = m ? 24 : 24, gap = m ? 4 : 5;
     const ox = t.x + (m ? 14 : 250), oy = t.y + (m ? 36 : 12);
     return { tw, th, gap, ox, oy, x: (g) => ox + COLX[g] * (tw + gap), y: (p) => oy + p * (th + gap) };
 }

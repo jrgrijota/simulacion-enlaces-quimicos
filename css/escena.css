@@ -21,7 +21,7 @@ body .mandos-prueba .fila-deslizador label { min-width: 0; color: var(--title); 
 .mandos-prueba .fila-deslizador .valor { min-width: 0; text-align: right; font: 700 calc(var(--u) * 16.5) var(--font-fun); white-space: nowrap; color: var(--title); }
 .mandos-prueba .valor.rojo, .mandos-prueba .marcas-empujar .rojo { color: #ff6b6b; }
 body.theme-light .mandos-prueba .valor.rojo, body.theme-light .mandos-prueba .marcas-empujar .rojo { color: #c0262d; }
-.mandos-prueba .marcas-empujar { position: relative; height: calc(var(--u) * 16); display: flex; justify-content: space-between; color: var(--muted); font-size: calc(var(--u) * 11.5); pointer-events: none; }
+.mandos-prueba .marcas-empujar { position: relative; height: calc(var(--u) * 16); display: flex; justify-content: space-between; color: var(--muted); font-size: calc(var(--u) * 12.5); pointer-events: none; }
 .mandos-prueba .marcas-empujar span { white-space: nowrap; }
 .mandos-prueba .marcas-empujar .rojo { font-weight: 700; }
 #marca-cambio { position: absolute; transform: translateX(-50%); color: var(--hot); font-weight: 700; }
@@ -54,11 +54,11 @@ body.theme-light .mandos-prueba .valor.rojo, body.theme-light .mandos-prueba .ma
     box-sizing: border-box; border-radius: calc(var(--u) * 6); padding: 0 calc(var(--u) * 6) 0 calc(var(--u) * 10);
     display: flex; align-items: center; justify-content: space-between; cursor: pointer;
     border: calc(var(--u) * 1.8) solid #24323f; box-shadow: calc(var(--u) * 2) calc(var(--u) * 3) 0 #24323f;
-    color: #24323f; font: 700 calc(var(--u) * 15.5) var(--font-fun);
+    color: #24323f; font: 700 calc(var(--u) * 16.5) var(--font-fun);
 }
 .celda-pt.metal { background: #ffd2bf; }
 .celda-pt.nometal { background: #c4ecd9; }
-.celda-pt .num { font: 600 calc(var(--u) * 11) system-ui, sans-serif; color: #4a5b6b; }
+.celda-pt .num { font: 600 calc(var(--u) * 12.5) system-ui, sans-serif; color: #4a5b6b; }
 .celda-pt:hover:not([disabled]) { border-color: #0a7fb0; }
 .celda-pt.elegida { border: calc(var(--u) * 3.2) solid #0a7fb0; }
 .celda-pt.apagada, .celda-pt.fantasma {
@@ -80,7 +80,7 @@ body.theme-contrast .celda-pt.metal, body.theme-contrast .celda-pt.nometal { box
 .capa-mandos .boton-suelto.ejemplo.pequeño { padding: 0 calc(var(--u) * 11); font-size: calc(var(--u) * 13.5); }
 .capa-mandos .boton-suelto.ejemplo.active { border-color: var(--accent); color: var(--accent); background: var(--hundido); }
 .boton-suelto.ejemplo sub { font-size: .7em; line-height: 0; }
-.rotulo-solidos { color: var(--muted); font: 600 calc(var(--u) * 14) var(--font-fun); margin-right: calc(var(--u) * 4); }
+.rotulo-solidos { color: var(--muted); font: 600 calc(var(--u) * 15) var(--font-fun); margin-right: calc(var(--u) * 4); }
 
 /* Álbum: los sellos llevan la fórmula */
 .album-compuestos { grid-template-columns: repeat(6, 1fr); }

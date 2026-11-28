@@ -213,7 +213,7 @@ function cristalIonico(x, y, o = {}) {
         if (roto > 0.5) { chispaB(x + 84, y - 92, 7); chispaB(x + 92, y - 70, 4.5); }
     }
     grano(x + 48, y - 2, 12, g); grano(x + 64, y - 2, 8, g); grano(x - 112, y - 2, 9, g);
-    if (o.monton) { monton(x + 110, y, o.monton.base, o.monton.borde); if (o.monton.txt) T(x + 110, y - 46, o.monton.txt, { fs: 12, a: 'middle', c: THEME.textDim, sys: true }); }
+    if (o.monton) { monton(x + 110, y, o.monton.base, o.monton.borde); if (o.monton.txt) T(x + 110, y - 46, o.monton.txt, { fs: 13.5, a: 'middle', c: THEME.textDim, sys: true }); }
     if (o.fuerza > 0 && roto < 0.5) {
         const fy = y - 106, fx1 = x - 98 + dx, fx0 = fx1 - 30 - 42 * Math.min(1.5, o.fuerza), col = o.fuerza > 1 ? CF.rojo : CF.cam;
         [[INK, 11], [col, 6]].forEach(([c, w]) => {
@@ -405,7 +405,7 @@ function capaOrbita(cx, cy, R, externa, op = 1) {
 function hueco(cx, cy, r, act, rotulo) {
     forma(circ(cx, cy, r), { f: act ? THEME.pillBg : null, s: act ? THEME.accent : '#41607a', sw: 2.2, dash: [6, 6] });
     T(cx, cy + 8, '+', { fs: 26, w: 600, a: 'middle', c: act ? THEME.accent : '#5d7d97' });
-    if (rotulo) T(cx, cy + r + 22, rotulo, { fs: 13, c: THEME.textDim, a: 'middle', sys: true });
+    if (rotulo) T(cx, cy + r + 23, rotulo, { fs: 14.5, c: THEME.textDim, a: 'middle', sys: true });
 }
 // Pastilla de la capa externa bajo cada átomo: «8 e⁻ ✓» en verde, «7 e⁻» en gris, en rojo si se pasa
 function pastilla(cx, y, txt, est, rot) {
@@ -413,7 +413,7 @@ function pastilla(cx, y, txt, est, rot) {
     const [f, s, c] = est === 'ok' ? ['#14432f', CF.ok, CF.ok] : est === 'mal' ? ['#4a1d22', CF.rojo, '#ffb4b4'] : [THEME.pillBg, THEME.border, THEME.text];
     pildora(cx - w / 2, y, w, 26, f, s, 1.8);
     T(cx, y + 18, txt, { fs: 14.5, w: 700, a: 'middle', c: THEME.fun || est ? c : THEME.text });
-    if (rot) T(cx, y + 42, rot, { fs: 12.5, a: 'middle', c: THEME.textDim, sys: true });
+    if (rot) T(cx, y + 44, rot, { fs: 14, a: 'middle', c: THEME.textDim, sys: true });
 }
 // Ion de la red (capa iónica): esfera con su carga
 function ionRed(x, y, r, sym, q) {
@@ -454,16 +454,18 @@ function panelEstado(x, y, w, h, e, m) {
     linea(`M${px} ${dy} H${px + iw}`, THEME.border, 1.5);
     textoFormula(px, dy + 48, e.formula, { fs: 40, w: 700, c: THEME.text });
     if (e.iones) textoFormula(px + iw, dy + 46, e.iones, { fs: 18, w: 600, a: 'end', c: THEME.textDim });
-    T(px, dy + 74, e.tipo || '', { fs: 14.5, c: THEME.textDim, sys: true });
+    T(px, dy + 76, e.tipo || '', { fs: 15.5, c: THEME.textDim, sys: true });
     let ry = dy + 104;
     (e.filas || []).forEach(([a, b, ok]) => {
-        textoFormula(px, ry, a, { fs: 15.5, w: 600, c: THEME.text });
-        textoFormula(px + iw, ry, b, { fs: 15.5, w: 700, a: 'end', c: ok === true ? (THEME.fun ? CF.ok : THEME.liquid) : ok === 'mal' ? (THEME.fun ? '#ffb4b4' : THEME.heat) : ok === false ? THEME.text : THEME.textDim });
-        ry += 28;
+        // Si no caben en una línea, el valor baja a la siguiente
+        if (anchoT(a, { fs: 16.5, w: 600 }) + anchoT(b, { fs: 16.5, w: 700 }) + 14 > iw) { textoFormula(px, ry, a, { fs: 16.5, w: 600, c: THEME.text }); ry += 23; }
+        else textoFormula(px, ry, a, { fs: 16.5, w: 600, c: THEME.text });
+        textoFormula(px + iw, ry, b, { fs: 16.5, w: 700, a: 'end', c: ok === true ? (THEME.fun ? CF.ok : THEME.liquid) : ok === 'mal' ? (THEME.fun ? '#ffb4b4' : THEME.heat) : ok === false ? THEME.text : THEME.textDim });
+        ry += 29;
     });
     if (e.nota && e.nota.length) {
         linea(`M${px} ${ry - 8} H${px + iw}`, THEME.border, 1, 0.6);
-        partirTexto(e.nota.join(' '), iw, { fs: 13.5, sys: true }).slice(0, Math.max(1, Math.floor((y + h - ry - 10) / 19))).forEach((l, i) => T(px, ry + 16 + i * 19, l, { fs: 13.5, c: THEME.textDim, sys: true }));
+        partirTexto(e.nota.join(' '), iw, { fs: 15, sys: true }).slice(0, Math.max(1, Math.floor((y + h - ry - 10) / 21))).forEach((l, i) => T(px, ry + 17 + i * 21, l, { fs: 15, c: THEME.textDim, sys: true }));
     }
 }
 function partirTexto(txt, w, o) {
@@ -515,11 +517,10 @@ function papelTabla(x, y, w, h, m) {
     const pi = THEME.paperInk, pd = THEME.fun ? '#4a5b6b' : THEME.paperInk;
     if (!m) {
         T(x + 22, y + 30, i18n.t('Elige los átomos'), { fs: 17, w: 700, c: pi });
-        partirTexto(i18n.t('Pulsa un elemento: entra en el hueco marcado del círculo.'), 200, { fs: 13, sys: true }).forEach((l, i) => T(x + 22, y + 52 + i * 17, l, { fs: 13, c: pd, sys: true }));
-        forma(R(x + 22, y + 92, 14, 14, 3), { f: CF.metalT, s: pi, sw: 1.5 }); T(x + 42, y + 104, i18n.t('metal'), { fs: 13, c: pi, sys: true, w: 600 });
-        forma(R(x + 96, y + 92, 14, 14, 3), { f: CF.nometT, s: pi, sw: 1.5 }); T(x + 116, y + 104, i18n.t('no metal'), { fs: 13, c: pi, sys: true, w: 600 });
-        T(x + 693, y + 29, i18n.t('el número pequeño:'), { fs: 12.5, c: pd, sys: true });
-        T(x + 693, y + 57, i18n.t('e⁻ en la capa externa'), { fs: 12.5, c: pd, sys: true });
+        partirTexto(i18n.t('Pulsa un elemento: entra en el hueco marcado del círculo.'), 212, { fs: 14, sys: true }).forEach((l, i) => T(x + 22, y + 53 + i * 18, l, { fs: 14, c: pd, sys: true }));
+        forma(R(x + 22, y + 92, 14, 14, 3), { f: CF.metalT, s: pi, sw: 1.5 }); T(x + 42, y + 105, i18n.t('metal'), { fs: 14, c: pi, sys: true, w: 600 });
+        forma(R(x + 96, y + 92, 14, 14, 3), { f: CF.nometT, s: pi, sw: 1.5 }); T(x + 116, y + 105, i18n.t('no metal'), { fs: 14, c: pi, sys: true, w: 600 });
+        partirTexto(i18n.t('el número pequeño:') + ' ' + i18n.t('e⁻ en la capa externa'), w - 734, { fs: 13.5, sys: true }).slice(0, 4).forEach((l, i) => T(x + 722, y + 30 + i * 19, l, { fs: 13.5, c: pd, sys: true }));
     } else T(x + 14, y + 24, i18n.t('Elige los átomos'), { fs: 15, w: 700, c: pi });
 }
 // Escalera de metales y no metales entre las casillas (x de la columna 13, filas 2 y 3)

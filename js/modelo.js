@@ -174,7 +174,7 @@ function dibujarAtomos(G) {
             const a = L.it[j], b = L.it[j + 1]; if (a.vacio || b.vacio) continue;
             const m = (a.x + b.x) / 2, h = 6 * k, col = THEME.fun ? CF.ok : THEME.liquid;
             [[a.x + 22 * k, m - 5 * k, 1], [b.x - 22 * k, m + 5 * k, -1]].forEach(([x0, x1, s]) => forma(`M${x0} ${y} H${x1} M${x1 - s * h} ${y - h} L${x1} ${y} L${x1 - s * h} ${y + h}`, { s: col, sw: 2.6, lc: 'round', lj: 'round' }));
-            T(m, y - 12 * k, i18n.t('se atraen'), { fs: 12.5 * Math.max(k, 0.9), a: 'middle', w: 700, c: col, sys: true });
+            T(m, y - 12 * k, i18n.t('se atraen'), { fs: 14 * Math.max(k, 0.9), a: 'middle', w: 700, c: col, sys: true });
         }
     }
     // El último electrón que ha pasado
@@ -183,7 +183,7 @@ function dibujarAtomos(G) {
         if (o && !o.vacio) {
             // Dentro del círculo: se desplaza hacia el centro si no cabe
             const txt = i18n.t('acaba de pasar de {a} a {b}', { a: Q.atomos[Q.ultimo.de].sym, b: o.a.sym });
-            const op = { fs: 12.5 * Math.max(k, 0.9), a: 'middle', c: THEME.fun ? CF.cam : THEME.change, sys: true, w: 600 };
+            const op = { fs: 14 * Math.max(k, 0.9), a: 'middle', c: THEME.fun ? CF.cam : THEME.change, sys: true, w: 600 };
             const y = o.y - o.R - 30 * k, med = anchoT(txt, op) / 2;
             const cuerda = Math.sqrt(Math.max(0, G.r * G.r - (y - G.cy) ** 2)) - 14 * k;
             T(constrain(o.x, G.cx - cuerda + med, G.cx + cuerda - med), y, txt, op);
@@ -191,7 +191,7 @@ function dibujarAtomos(G) {
     }
     // Pista para arrastrar
     if (!ESC_MOVIL && activos().length >= 2 && !Q.formado) {
-        T(G.cx, G.cy + 176 * k, cov ? i18n.t('o arrastra un electrón al otro átomo') : i18n.t('o arrastra el electrón de un átomo al otro'), { fs: 13, a: 'middle', c: THEME.textDim, sys: true });
+        T(G.cx, G.cy + 176 * k, i18n.t('o arrastra un electrón al otro átomo'), { fs: 14.5, a: 'middle', c: THEME.textDim, sys: true });
     }
     S.pe = pe;
 }
@@ -340,10 +340,10 @@ function fuerzasIones(filaA, filaB, iones, I, esc, G) {
         if (Math.hypot(rx, ry) * aS > 3) flecha(ref.x, ref.y, ref.x + rx * aS, ref.y + ry * aS, CF.cam, 2.6);
     });
     // Leyenda
-    const lx = G.cx - 120 * G.k, ly = G.cy + G.r - 62 * G.k;
-    forma(R(lx - 10, ly - 16, 240 * G.k + 20, 26, 13), { f: THEME.pillBg, op: 0.9 });
+    const lx = G.cx - 131 * G.k, ly = G.cy + G.r - 62 * G.k;
+    forma(R(lx - 10, ly - 16, 262 * G.k + 20, 26, 13), { f: THEME.pillBg, op: 0.9 });
     [[CF.ok, 'atracción'], [CF.rojo, 'repulsión'], [CF.cam, 'resultante']].forEach(([c, t], i) => {
-        const x = lx + i * 82 * G.k; flecha(x, ly - 3, x + 16, ly - 3, c, 2.2); T(x + 21, ly + 1, i18n.t(t), { fs: 12, c: THEME.text, sys: true });
+        const x = lx + i * 90 * G.k; flecha(x, ly - 3, x + 16, ly - 3, c, 2.2); T(x + 21, ly + 1, i18n.t(t), { fs: 13.5, c: THEME.text, sys: true });
     });
 }
 
@@ -411,7 +411,7 @@ function dibujarCapaMetal(G) {
     if (S.conducir) {
         const fy = M.yB + 22 * k, w = 236 * k;
         pildora(G.cx - w / 2, fy - 15 * k, w, 30 * k, THEME.pillBg, CF.elec, 1.5);
-        T(G.cx - 10 * k, fy + 4.5 * k, i18n.t('deriva lenta hacia el polo +'), { fs: 13 * Math.max(k, 0.85), c: THEME.fun ? CF.elec : THEME.accent, sys: true, w: 700, a: 'middle' });
+        T(G.cx - 10 * k, fy + 4.5 * k, i18n.t('deriva lenta hacia el polo +'), { fs: 14.5 * Math.max(k, 0.85), c: THEME.fun ? CF.elec : THEME.accent, sys: true, w: 700, a: 'middle' });
         forma(`M${G.cx + 88 * k} ${fy} h${14 * k} M${G.cx + 96 * k} ${fy - 6 * k} l${7 * k} ${6 * k} l${-7 * k} ${6 * k}`, { s: CF.elec, sw: 2.4, lc: 'round' });
     }
 }

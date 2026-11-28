@@ -65,7 +65,7 @@ function enCol1(fn) {
     ctx.save(); ctx.translate(c.ox, c.oy); ctx.scale(c.s, c.s); fn(); ctx.restore();
 }
 function escalado(x, y, s, fn) { const ctx = cx2(); ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.translate(-x, -y); fn(); ctx.restore(); }
-const dim = { fs: 13, a: 'middle', sys: true };
+const dim = { fs: 14.5, a: 'middle', sys: true };
 function objetoElemento(sym, x, y) {
     if (['Li', 'Na', 'K'].includes(sym)) alcalino(x, y);
     else if (sym === 'Mg') cintaMg(x, y);
@@ -76,7 +76,7 @@ function objetoElemento(sym, x, y) {
 }
 function titulo1(t, s2) {
     T(217, 40, t, { fs: 19, w: 700, a: 'middle', c: THEME.text });
-    if (s2) textoFormula(217, 62, s2, Object.assign({ c: THEME.textDim }, dim, { fs: 13.5 }));
+    if (s2) textoFormula(217, 62, s2, Object.assign({ c: THEME.textDim }, dim, { fs: 15 }));
 }
 function separador(y, lineas) {
     linea(`M60 ${y} H374`, THEME.border, 1.5, 0.7);
@@ -103,7 +103,7 @@ function col1Elementos() {
     syms.forEach((s, i) => {
         T(xs[i], 384, nom(s), { fs: n === 3 ? 16 : 19, w: 700, a: 'middle', c: THEME.text });
         const d = DESC_EL[s] || ['', ''];
-        if (n === 3) partirTexto(i18n.t(d[0]) + ' ' + i18n.t(d[1]), 124, { fs: 12, sys: true }).slice(0, 3).forEach((l, j) => T(xs[i], 402 + j * 15, l, Object.assign({}, dim, { fs: 12, c: THEME.textDim })));
+        if (n === 3) partirTexto(i18n.t(d[0]) + ' ' + i18n.t(d[1]), 124, { fs: 13, sys: true }).slice(0, 3).forEach((l, j) => T(xs[i], 402 + j * 16, l, Object.assign({}, dim, { fs: 13, c: THEME.textDim })));
         else d.forEach((l, j) => T(xs[i], 404 + j * 17, i18n.t(l), Object.assign({ c: THEME.textDim }, dim)));
     });
     if (!n) T(217, 230, i18n.t('Elige átomos en la tabla de abajo'), { fs: 16, w: 600, a: 'middle', c: THEME.textDim });
@@ -118,7 +118,7 @@ function col1Ionico() {
     mesa(30, 404, 330);
     if (S.conducir) {
         circuito(22, 68, 'sal', { pila: true, luz: false, g: inf.g });
-        T(217, 384, inf.f === 'NaCl' ? i18n.t('La bombilla no se enciende: la sal sólida no conduce') : i18n.t('La bombilla no se enciende: el sólido no conduce'), Object.assign({}, dim, { fs: 12.5, c: THEME.textDim }));
+        T(217, 384, inf.f === 'NaCl' ? i18n.t('La bombilla no se enciende: la sal sólida no conduce') : i18n.t('La bombilla no se enciende: el sólido no conduce'), Object.assign({}, dim, { fs: 14, c: THEME.textDim }));
         return;
     }
     const reg = regimenCorte(), st = I && I.st;
@@ -127,7 +127,7 @@ function col1Ionico() {
     if (reg === 'layers') dx = Math.min(70, Math.abs(st.dx / P) * 34);
     const roto = st && st.fractured ? facil((millis() - I.tRoto) / 700) : 0;
     escalado(205, 330, 1.3, () => cristalIonico(205, 330, { g: inf.g, dx: dx / 1.3, roto, fuerza: S.empujar / 100, monton: inf.monton ? { txt: i18n.t(inf.monton) } : null }));
-    T(217, 380, inf.f === 'NaCl' ? i18n.t('Un grano de sal tiene más de un trillón de iones') : i18n.t('Un grano tiene más de un trillón de iones'), Object.assign({}, dim, { fs: 12.5, c: THEME.textDim }));
+    T(217, 380, inf.f === 'NaCl' ? i18n.t('Un grano de sal tiene más de un trillón de iones') : i18n.t('Un grano tiene más de un trillón de iones'), Object.assign({}, dim, { fs: 14, c: THEME.textDim }));
 }
 function col1Molecula() {
     const inf = infoCovalente();
@@ -140,11 +140,11 @@ function col1Molecula() {
     } else if (inf.estado === 'líquido') {
         escalado(217, 330, 1.15, () => vaso(217, 330, inf.obj === 'aguaR' ? 'aguaR' : 'agua'));
         const l = inf.f === 'H₂O' ? [i18n.t('Una gota de agua tiene unos dos mil'), i18n.t('trillones de moléculas')] : [inf.obj === 'aguaR' ? i18n.t('Líquido rojo') : i18n.t('Líquido incoloro')];
-        l.forEach((t, i) => T(217, 382 + i * 16, t, Object.assign({}, dim, { fs: 12.5, c: THEME.textDim })));
+        l.forEach((t, i) => T(217, 382 + i * 18, t, Object.assign({}, dim, { fs: 14, c: THEME.textDim })));
     } else {
         matraz(217, 330, inf.obj);
         const t = inf.obj === 'velo' ? i18n.t('gas incoloro: en realidad es invisible') : i18n.t(COLOR_GAS[inf.obj]) + ' ' + i18n.t('(sí se ve)');
-        T(217, 384, t, Object.assign({}, dim, { fs: 12.5, c: THEME.textDim }));
+        T(217, 384, t, Object.assign({}, dim, { fs: 14, c: THEME.textDim }));
     }
     separador(430, [i18n.t('Las pruebas de conducir, empujar y'), i18n.t('calentar están en los sólidos covalentes:'), i18n.t('diamante, grafito, sílice y hielo seco.')]);
 }
@@ -163,7 +163,7 @@ function col1Solido() {
         const m = { diamante: 'diamante', mina: 'mina', cuarzo: 'cuarzo', hielo: 'hielo' }[d.obj];
         const luz = C.conducts;
         circuito(22, 68, m, { pila: true, luz });
-        T(217, 384, luz ? i18n.t('La bombilla se enciende: el grafito conduce') : i18n.t('La bombilla no se enciende: el {s} no conduce', { s: i18n.t(d.nombre) }).replace('el sílice', 'la sílice'), Object.assign({}, dim, { fs: 12.5, c: THEME.textDim }));
+        T(217, 384, luz ? i18n.t('La bombilla se enciende: el grafito conduce') : i18n.t('La bombilla no se enciende: el {s} no conduce', { s: i18n.t(d.nombre) }).replace('el sílice', 'la sílice'), Object.assign({}, dim, { fs: 14, c: THEME.textDim }));
         return;
     }
     // Brillo al rojo cuando se calienta mucho (no en el hielo seco)
@@ -176,7 +176,7 @@ function col1Solido() {
     objetoSolido(S.solido, x, 330);
     if (S.solido === 'dryice' && S.hielo < 0.02) partirTexto(i18n.t('Todo el hielo seco ha pasado a gas (en realidad es invisible).'), 230, { fs: 14, w: 600 }).forEach((l, i) => T(x, 250 + i * 20, l, { fs: 14, w: 600, a: 'middle', c: THEME.textDim }));
     termometro(348, 318, covTToSlider(T0) / 1000, fmtT(Math.round(T0)), T0 > 25);
-    T(190, 384, i18n.t(d.linea), Object.assign({}, dim, { fs: 12.5, c: THEME.textDim }));
+    T(190, 384, i18n.t(d.linea), Object.assign({}, dim, { fs: 14, c: THEME.textDim }));
 }
 const TINTE = { Al: () => GR.alu[2], Mg: () => GR.alu[2], Na: () => GR.espejo[2], K: () => GR.espejo[2], Ca: () => GR.acero[2] };
 function barraDoblada(f) {
@@ -203,11 +203,11 @@ function col1Metal() {
     const M = S.met;
     if (S.deformar || (M && M.def > 0.01)) {
         barraDoblada(M ? M.def : 0);
-        T(217, 384, i18n.t('El {m} se dobla sin romperse', { m: n }), Object.assign({}, dim, { fs: 12.5, c: THEME.textDim }));
+        T(217, 384, i18n.t('El {m} se dobla sin romperse', { m: n }), Object.assign({}, dim, { fs: 14, c: THEME.textDim }));
         return;
     }
     circuito(22, 68, 'metal', { pila: S.conducir, luz: S.conducir, tinte: TINTE[S.metal]() });
-    T(217, 384, S.conducir ? i18n.t('La bombilla se enciende: el {m} conduce', { m: n }) : i18n.t('Pulsa «Conducir» para conectar la pila'), Object.assign({}, dim, { fs: 12.5, c: THEME.textDim }));
+    T(217, 384, S.conducir ? i18n.t('La bombilla se enciende: el {m} conduce', { m: n }) : i18n.t('Pulsa «Conducir» para conectar la pila'), Object.assign({}, dim, { fs: 14, c: THEME.textDim }));
 }
 // Punto de la sustancia que amplía el modelo (solo en escritorio)
 function puntoZoom() {
