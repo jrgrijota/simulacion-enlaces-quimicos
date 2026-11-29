@@ -53,6 +53,9 @@ const DESC_EL = {
     F: ['gas amarillo pálido', 'y muy tóxico (sí se ve)'], Cl: ['gas amarillo verdoso', 'y tóxico (sí se ve)'],
     S: ['sólido amarillo', 'y quebradizo'], C: ['grafito: sólido negro', 'y brillante'],
 };
+// Elementos que en la realidad son gases de moléculas de dos átomos: sus átomos sueltos
+// no se tienen en un frasco (solo a miles de grados o en el espacio)
+const DIATOMICO = { H: 'H₂', N: 'N₂', O: 'O₂', F: 'F₂', Cl: 'Cl₂' };
 function infoCovalente() {
     const f = formula();
     const i = COV_INFO[f];
@@ -73,6 +76,22 @@ function objetoElemento(sym, x, y) {
     else if (sym === 'S') azufre(x, y);
     else if (sym === 'C') grafitoTrozo(x, y);
     else matraz(x, y, sym === 'Cl' ? 'cloro' : sym === 'F' ? 'fluor' : 'velo');
+}
+// En lugar del frasco: dónde hay de verdad átomos sueltos de H, N, O, F o Cl
+const SUELTO = {
+    H: 'Solo hay átomos de H sueltos en el espacio o a miles de grados, como en el Sol',
+    N: 'Solo hay átomos de N sueltos en lo alto de la atmósfera o a miles de grados',
+    O: 'Solo hay átomos de O sueltos en lo alto de la atmósfera: la luz del Sol rompe el O₂',
+    F: 'Solo hay átomos de F sueltos a miles de grados, y duran muy poco',
+    Cl: 'Solo hay átomos de Cl sueltos donde la luz del Sol rompe el Cl₂, y duran muy poco',
+};
+function avisoSuelto(sym, x, n) {
+    // El borde de abajo queda un poco por encima de la mesa (y = 330)
+    const w = n === 3 ? 124 : n === 2 ? 170 : 230, y0 = 170, h = 146, fs = n === 3 ? 13 : n === 2 ? 15 : 16;
+    forma(R(x - w / 2, y0, w, h, 16), { s: THEME.border, sw: 2, dash: [7, 6] });
+    const l = partirTexto(i18n.t(SUELTO[sym]), w - 20, { fs, w: 600 });
+    const lh = fs + 5, top = y0 + h / 2 - (l.length - 1) * lh / 2 + fs * 0.35;
+    l.forEach((t, i) => textoFormula(x, top + i * lh, t, { fs, w: 600, a: 'middle', c: THEME.textDim }));
 }
 function titulo1(t, s2) {
     T(217, 40, t, { fs: 19, w: 700, a: 'middle', c: THEME.text });
@@ -99,12 +118,14 @@ function col1Elementos() {
     const xs = n === 1 ? [217] : n === 2 ? [124, 312] : [80, 217, 354];
     const anchos = syms.filter(s => ['Li', 'Na', 'K', 'Mg'].includes(s)).length;
     const k = n === 3 ? 0.75 : n === 2 && anchos === 2 ? 0.82 : 1;
-    syms.forEach((s, i) => escalado(xs[i], 330, k, () => objetoElemento(s, xs[i], 330)));
+    const suelto = (s) => S.modo === 'covalente' && DIATOMICO[s];
+    syms.forEach((s, i) => suelto(s) ? avisoSuelto(s, xs[i], n) : escalado(xs[i], 330, k, () => objetoElemento(s, xs[i], 330)));
     syms.forEach((s, i) => {
         T(xs[i], 384, nom(s), { fs: n === 3 ? 16 : 19, w: 700, a: 'middle', c: THEME.text });
-        const d = DESC_EL[s] || ['', ''];
-        if (n === 3) partirTexto(i18n.t(d[0]) + ' ' + i18n.t(d[1]), 124, { fs: 13, sys: true }).slice(0, 3).forEach((l, j) => T(xs[i], 402 + j * 16, l, Object.assign({}, dim, { fs: 13, c: THEME.textDim })));
-        else d.forEach((l, j) => T(xs[i], 404 + j * 17, i18n.t(l), Object.assign({ c: THEME.textDim }, dim)));
+        const d = suelto(s) ? [i18n.t('el gas es {f}:', { f: DIATOMICO[s] }), i18n.t('átomos de dos en dos')] : (DESC_EL[s] || ['', '']).map(l => i18n.t(l));
+        if (suelto(s)) { d.forEach((l, j) => textoFormula(xs[i], 404 + j * 17, l, Object.assign({ c: THEME.textDim }, dim, n === 3 ? { fs: 13 } : {}))); return; }
+        if (n === 3) partirTexto(d[0] + ' ' + d[1], 124, { fs: 13, sys: true }).slice(0, 3).forEach((l, j) => T(xs[i], 402 + j * 16, l, Object.assign({}, dim, { fs: 13, c: THEME.textDim })));
+        else d.forEach((l, j) => T(xs[i], 404 + j * 17, l, Object.assign({ c: THEME.textDim }, dim)));
     });
     if (!n) T(217, 230, i18n.t('Elige átomos en la tabla de abajo'), { fs: 16, w: 600, a: 'middle', c: THEME.textDim });
     if (S.modo === 'ionico') {
@@ -213,13 +234,108 @@ function col1Metal() {
 function puntoZoom() {
     if (ESC_MOVIL) return null;
     if (S.modo === 'metalico') return S.deformar ? [217, 317] : [200, 317];
-    if (S.modo === 'covalente' && S.solido) return S.conducir ? [200, 290] : [190, 290];
+    if (S.modo === 'covalente' && S.solido) {
+        if (S.conducir) return [200, 290];
+        // Sobre el objeto: el cristal de cuarzo, la mina del lápiz o el centro del bloque de hielo
+        if (S.solido === 'silica') return [130, 270];
+        if (S.solido === 'graphite') return [190, 315];
+        if (S.solido === 'dryice') return S.hielo > 0.02 ? [190, 330 - 48 * Math.sqrt(S.hielo)] : null;
+        return [190, 290];
+    }
     if (S.modo === 'ionico' && Q.formado && S.vista !== 'atomos') return S.conducir ? [200, 296] : [180, 234];
     return null;
 }
 
 // ── Panel de estado ─────────────────────────────────────────────────
 const COL = { gris: '#8fb3d1', amarillo: '#ffd84a', rojo: '#ff6b6b', verde: '#7fe3b7', cian: '#7fd6ff', lila: '#c9b6ff' };
+// ── ¿Pueden formar el enlace estos átomos, en este orden? ───────────
+// Covalente: prueba todas las formas de unir una cadena de átomos (entre cada dos
+// vecinos, de 1 a 3 pares, uno de ellos dativo como mucho) y mira si todos completan
+// la capa externa. Un par compartido suma 1 e⁻ a cada uno; un dativo suma 2 al que
+// lo recibe y gasta 2 e⁻ propios del que lo pone.
+function cadenaPosible(syms) {
+    const v = syms.map(x => ELEMENTOS[x].cfg[ELEMENTOS[x].cfg.length - 1]), meta = syms.map(x => ELEMENTOS[x].meta);
+    const opciones = [];
+    for (let c = 0; c <= 3; c++) for (const d of [0, 1, -1]) { const n = c + (d ? 1 : 0); if (n >= 1 && n <= 3) opciones.push([c, d]); }
+    const prueba = (k, ef, usa) => {
+        if (k === syms.length - 1) return ef.every((e, i) => e === meta[i]) && usa.every((u, i) => u <= v[i]);
+        return opciones.some(([c, d]) => {
+            const e2 = ef.slice(), u2 = usa.slice();
+            e2[k] += c; e2[k + 1] += c; u2[k] += c; u2[k + 1] += c;
+            // d = 1: el de la izquierda pone el par; d = −1: lo pone el de la derecha
+            if (d === 1) { u2[k] += 2; e2[k + 1] += 2; }
+            if (d === -1) { u2[k + 1] += 2; e2[k] += 2; }
+            return prueba(k + 1, e2, u2);
+        });
+    };
+    return prueba(0, v.slice(), v.map(() => 0));
+}
+const PERMUTAS = [[0, 1, 2], [1, 0, 2], [0, 2, 1]];   // basta con elegir el del centro
+// Moléculas reales que necesitan más de tres átomos
+const MOLECULA_REAL = {
+    'C,H': ['CH₄', 'un C unido a cuatro H'], 'H,N': ['NH₃', 'un N unido a tres H'],
+    'C,Cl': ['CCl₄', 'un C unido a cuatro Cl'], 'C,F': ['CF₄', 'un C unido a cuatro F'],
+    'Cl,N': ['NCl₃', 'un N unido a tres Cl'], 'F,N': ['NF₃', 'un N unido a tres F'],
+    'C': [null, 'el carbono forma redes enormes: el diamante y el grafito'],
+};
+// Devuelve null si el orden vale; { centro, lados, porque } con un orden bueno;
+// o { imposible, sym, n, real } si no hay ninguna forma con estos átomos
+function ordenImposible(act) {
+    if (Q.atomos[1].vacio) return null;
+    const syms = act.map(a => a.sym);
+    if (S.modo === 'ionico') {
+        if (act.length !== 3) return null;
+        const met = act.filter(a => a.dat.metal), nm = act.filter(a => !a.dat.metal);
+        if (!met.length || !nm.length) return null;
+        const centro = met.length === 1 ? met[0] : nm[0];
+        if (centro === Q.atomos[1]) return null;
+        return { centro: centro.sym, lados: act.filter(a => a !== centro).map(a => a.sym),
+            porque: i18n.t('Al enlazarse, el metal queda con carga + y el no metal con carga −: dos iones de igual carga juntos se repelen.') };
+    }
+    if (cadenaPosible(syms)) return null;
+    if (act.length === 3) {
+        const p = PERMUTAS.map(o => o.map(i => syms[i])).find(cadenaPosible);
+        if (p) return { centro: p[1], lados: [p[0], p[2]], porque: syms[1] === 'H'
+            ? i18n.t('El hidrógeno solo comparte un par: en el centro tendría que unirse a dos átomos.')
+            : i18n.t('En este orden no hay forma de que todos completen la capa externa.') };
+    } else {
+        // Con dos átomos aún cabe un tercero: solo se avisa si tampoco así sale
+        const distintos = [...new Set(syms)];
+        if (distintos.some(x => PERMUTAS.some(o => cadenaPosible(o.map(i => [...syms, x][i]))))) return null;
+    }
+    // Ninguna forma: el que más pares necesita es el que no llega
+    const necesita = (x) => ELEMENTOS[x].meta - ELEMENTOS[x].cfg[ELEMENTOS[x].cfg.length - 1];
+    const sym = syms.reduce((m, x) => necesita(x) > necesita(m) ? x : m);
+    const real = MOLECULA_REAL[[...new Set(syms)].sort().join(',')];
+    // Sin molécula mayor que enseñar, pero dos de ellos sí se unen (H H H → H₂): sobra uno
+    if (!real && act.length === 3) {
+        const par = [[syms[0], syms[1]], [syms[1], syms[2]], [syms[0], syms[2]]].find(cadenaPosible);
+        if (par) return { sobra: true, f: formula(par) };
+    }
+    return { imposible: true, sym, n: necesita(sym), real };
+}
+function panelOrden(o, base) {
+    const formula = activos().map(a => a.sym).join(' + ');
+    if (o.sobra) return Object.assign(base, {
+        tag: i18n.t('SOBRA UN ÁTOMO'), col: COL.amarillo, formula,
+        msg: i18n.t('Con estos átomos, la molécula tiene solo dos: {f}. El tercero no tiene con quién completar la capa externa. Quita uno con ✕.', { f: o.f }),
+        tipo: i18n.t('átomos de más'), nota: [],
+    });
+    if (o.imposible) {
+        const real = o.real ? (o.real[0] ? i18n.t('La molécula real es {f}: {d}.', { f: o.real[0], d: i18n.t(o.real[1]) }) : may(i18n.t(o.real[1])) + '.') : '';
+        return Object.assign(base, {
+            tag: i18n.t('NECESITA MÁS ÁTOMOS'), col: COL.amarillo, formula,
+            msg: i18n.t('El {a} tiene que compartir {n} de electrones, y con tres átomos como mucho no hay forma de que todos completen la capa externa.', { a: nom(o.sym), n: [i18n.t('ningún par'), i18n.t('un par'), i18n.t('dos pares'), i18n.t('tres pares'), i18n.t('cuatro pares')][o.n] }),
+            tipo: i18n.t('no cabe en tres átomos'), nota: [real || i18n.t('Prueba con otros elementos.')],
+        });
+    }
+    return Object.assign(base, {
+        tag: i18n.t('CAMBIA EL ORDEN'), col: COL.amarillo, formula,
+        msg: i18n.t('Coloca los átomos de otra manera: el {c} va en el centro ({o}). Quítalos con ✕ y ponlos en ese orden.',
+            { c: nom(o.centro), o: `${o.lados[0]} – ${o.centro} – ${o.lados[1]}` }),
+        tipo: i18n.t('átomos mal colocados'), nota: [o.porque],
+    });
+}
 function estadoPanel() {
     if (S.modo === 'metalico') return panelMetal();
     if (S.modo === 'covalente' && S.solido) return panelSolido();
@@ -252,6 +368,8 @@ function panelIonico(act) {
         return [`${ionTxt(a.sym, a.carga)} · ${i18n.t('carga')} ${fmtQ(a.carga)}`, `${st.ext} e⁻ ${i18n.t('en la capa externa')}${st.estable ? ' ✓' : ''}`, st.estable ? true : mal ? 'mal' : false];
     });
     const base = { formula: act.map(a => ionTxt(a.sym, a.carga)).join(' + '), filas };
+    const orden = ordenImposible(act);
+    if (orden) return panelOrden(orden, base);
     if (neutros) {
         if (!met.length || !nm.length) return Object.assign(base, {
             tag: i18n.t('SIN ENLACE IÓNICO'), col: COL.gris, tipo: i18n.t('átomos neutros'),
@@ -355,6 +473,8 @@ function panelCovalente(act) {
         return [a.sym, ok ? `${n} e⁻ · ${a.dat.meta === 2 ? i18n.t('dueto') : i18n.t('octeto')} ✓` : `${n} e⁻ ${i18n.t('en la capa externa')}`, ok ? true : n > a.dat.meta ? 'mal' : false];
     });
     const base = { formula: cadenaEnlaces(), filas, nota: [] };
+    const orden = ordenImposible(act);
+    if (orden) return panelOrden(orden, base);
     if (!Q.enlaces.length) return Object.assign(base, {
         tag: i18n.t('AÚN SIN ENLACE'), col: COL.gris, formula: act.map(a => a.sym).join(' + '),
         msg: frasesInicio(act) + ' ' + i18n.t('Pulsa «Compartir» o arrastra un electrón hacia el otro átomo.'),
@@ -396,7 +516,9 @@ function panelCovalente(act) {
         tag: i18n.t('ENLACE COVALENTE'), col: COL.verde, msg: s1 + ' ' + s2 + s3,
         formula: inf.f, iones: cadenaEnlaces(),
         tipo: i18n.t('enlace covalente') + ' · ' + np + ' ' + (np === 1 ? i18n.t('par compartido') : i18n.t('pares compartidos')) + (dats.length ? ' · ' + i18n.t('1 dativo') : ''),
-        filas, nota: [i18n.t('Cada par compartido cuenta para los dos átomos que une.') + ' ' + (ANGULARES.includes(inf.f) ? i18n.t('Los átomos se dibujan en línea; la molécula real es angular.') : i18n.t('Los átomos se dibujan en línea.'))],
+        filas, nota: [act.length === 2 && act[0].sym === act[1].sym && DIATOMICO[act[0].sym] === inf.f
+            ? i18n.t('Es la misma sustancia del frasco: el gas {e} está hecho de moléculas {f}. Solo hay átomos de {s} sueltos a miles de grados o en el espacio.', { e: nom(act[0].sym), f: inf.f, s: act[0].sym })
+            : i18n.t('Cada par compartido cuenta para los dos átomos que une.') + ' ' + (ANGULARES.includes(inf.f) ? i18n.t('Los átomos se dibujan en línea; la molécula real es angular.') : i18n.t('Los átomos se dibujan en línea.'))],
     };
 }
 function panelSolido() {
@@ -440,6 +562,6 @@ function frases() {
         if (S.solido) return [i18n.t('Sólidos covalentes: una red de enlaces o moléculas juntas.'), i18n.t('Prueba a conducir y a calentar. Solo el grafito conduce.'), i18n.t('Prueba a conducir y a calentar.')];
         return [i18n.t('Covalente: dos no metales comparten pares de electrones.'), i18n.t('Prueba H₂, Cl₂, HCl o H₂O. En el SO₂ hace falta un enlace dativo.'), i18n.t('Dos no metales comparten pares de electrones.')];
     }
-    if (Q.formado) return [i18n.t('Usa las pruebas de la sustancia: el modelo explica por qué ocurre.'), i18n.t('Empujar desliza una capa del cristal. Con 150 % de fuerza, el cristal se parte.'), i18n.t('Usa las pruebas de la sustancia.')];
+    if (Q.formado) return [i18n.t('Usa las pruebas de la sustancia: el modelo explica por qué ocurre.'), i18n.t('Empujar desliza una capa del cristal.'), i18n.t('Usa las pruebas de la sustancia.')];
     return [i18n.t('Elige átomos en la tabla de abajo y pulsa los botones del círculo para ceder o compartir electrones.'), i18n.t('Iónico: un metal cede electrones a un no metal. Prueba NaCl, MgCl₂ o Na₂O.'), i18n.t('Un metal cede electrones a un no metal.')];
 }

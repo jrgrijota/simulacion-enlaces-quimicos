@@ -199,9 +199,10 @@ function monton(x, y, base = '#e9f0f6', borde = '#9db2c4') {
 // Cristal iónico (sal y compañía) con el bloque de arriba que se desliza o se parte.
 // o = { g, dx (desliza, en px), roto (0..1), fuerza (0..1.5), monton: { txt, base } }
 function cristalIonico(x, y, o = {}) {
-    const g = o.g || 'salF', roto = o.roto || 0, dx = o.dx || 0;
+    // El cristal está entero (sin línea de corte) hasta que se parte
+    const g = o.g || 'salF', roto = o.roto || 0, dx = roto ? (o.dx || 0) : 0;
     sombra(x - 4, y + 2, 104);
-    if (!roto && !dx && !o.fuerza) caraCristal(x - 92, y - 128, 130, 128, g);
+    if (!roto) caraCristal(x - 92, y - 128, 130, 128, g);
     else {
         caraCristal(x - 92, y - 74, 130, 74, g);
         const ctx = cx2(); ctx.save();
@@ -373,9 +374,14 @@ function marcoFondo(cx, cy, r, zoom) {
     forma(circ(cx + 4, cy + 5, r + 5), { f: tinta(), op: 0.55 });
     forma(circ(cx, cy, r), { f: THEME.modelBg });
 }
-function marcoBorde(cx, cy, r, rotulo, fs) {
+// enlazado: con el enlace formado, el círculo se rodea de un anillo verde
+function marcoBorde(cx, cy, r, rotulo, fs, enlazado) {
     forma(circ(cx, cy, r), { s: tinta(), sw: 9 });
-    forma(circ(cx, cy, r + 7), { s: THEME.accent, sw: 2, dash: [7, 6], op: 0.8 });
+    if (enlazado) {
+        const verde = THEME.liquid;
+        forma(circ(cx, cy, r + 9), { s: verde, sw: 10, op: 0.22 });
+        forma(circ(cx, cy, r + 9), { s: verde, sw: 4.5 });
+    } else forma(circ(cx, cy, r + 7), { s: THEME.accent, sw: 2, dash: [7, 6], op: 0.8 });
     if (rotulo) {
         const w = anchoT(rotulo, { fs, w: 600 }) + 36;
         pildora(cx - w / 2, cy + r - 16, w, 32, THEME.pillBg, THEME.accent, 2);

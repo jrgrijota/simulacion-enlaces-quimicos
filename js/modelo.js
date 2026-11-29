@@ -98,6 +98,19 @@ function posElectrones(L) {
     return out;
 }
 
+// Núcleo bajo el puntero (para arrastrar el átomo a otro hueco)
+function nucleoEn(p) {
+    const L = S.lay; if (!L || S.vista !== 'atomos' || S.modo === 'metalico' || S.solido) return null;
+    return L.it.find(o => !o.vacio && Math.hypot(p.x - o.x, p.y - o.y) < Math.max((o.a.sym === 'H' ? 15 : 18) * L.sc, 20 * L.k)) || null;
+}
+// Hueco donde se suelta un átomo (el más cercano, si el puntero está dentro o muy cerca)
+function huecoDestino(p, i) {
+    const L = S.lay; if (!L) return null;
+    let best = null, bd = Infinity;
+    L.it.forEach(o => { if (o.i === i) return; const d = Math.hypot(p.x - o.x, p.y - o.y); if (d < o.R + 20 * L.k && d < bd) { bd = d; best = o.i; } });
+    return best;
+}
+
 // Instantánea para animar un cambio (átomos que se acercan, electrón que salta)
 function instantanea() {
     const G = geoModelo(); if (!G) return;
@@ -152,6 +165,16 @@ function dibujarAtomos(G) {
         const q = posDe(id); electron(q.x, q.y, q.r, +id === ult);
     });
     if (S.drag) electron(S.drag.x, S.drag.y, L.rE * 1.1, true);
+    // Átomo arrastrado: el hueco al que irá se marca y el núcleo sigue al puntero
+    const ar = S.arrastreAt;
+    if (ar && Math.hypot(ar.x - ar.x0, ar.y - ar.y0) >= 8) {
+        const j = huecoDestino(ar, ar.i);
+        if (j !== null) { const o = L.it[j]; forma(circ(o.x, o.y, o.R + 10 * k), { s: THEME.accent, sw: 3, dash: [6, 5] }); }
+        const sym = Q.atomos[ar.i].sym, rn = (sym === 'H' ? 15 : 18) * L.sc, ctx = cx2(), a0 = ctx.globalAlpha;
+        ctx.globalAlpha = a0 * 0.85;
+        nucleoAtomo(ar.x, ar.y, sym, rn, cov ? 0 : Q.atomos[ar.i].carga, 17 * Math.max(L.sc, 0.9 * k));
+        ctx.globalAlpha = a0;
+    }
     // Pastilla de la capa externa bajo cada átomo
     const dos = activos().length <= 2;
     const xsP = posPastillas(L);
@@ -378,7 +401,9 @@ function pasoMetal(G) {
         const v = Math.hypot(e.vx, e.vy), vm = 2.2 * k;
         if (v > vm) { e.vx *= vm / v; e.vy *= vm / v; }
         if (v < 0.4 * k) { e.vx *= 1.4; e.vy *= 1.4; }
-        e.x += e.vx + (S.conducir ? 0.55 * k : 0);       // deriva lenta hacia el polo +
+        // Deriva hacia el polo +: lenta frente al movimiento al azar, pero que se vea
+        e.dx = S.conducir ? 1.8 * k : 0;
+        e.x += e.vx + e.dx;
         e.y += e.vy;
         if (e.y < M.plano) e.x += dDef;                   // el mar sigue a los cationes que se deslizan
         // Corrección 6: los electrones no salen del metal (franja de la capa)
@@ -399,9 +424,15 @@ function dibujarCapaMetal(G) {
     forma(`M${G.cx - G.r} ${M.yA} H${G.cx + G.r} M${G.cx - G.r} ${M.yB} H${G.cx + G.r}`, { s: '#5d7d97', sw: 2, dash: [6, 6] });
     if (S.deformar || M.def > 0.01) forma(`M${G.cx - G.r} ${M.plano} H${G.cx + G.r}`, { s: THEME.textDim, sw: 1.2, dash: [6, 5], op: 0.55 });
     M.e.forEach(e => {
-        const L = 9 * k, v = Math.hypot(e.vx, e.vy) || 1;
-        forma(`M${e.x - e.vx / v * L} ${e.y - e.vy / v * L} L${e.x} ${e.y}`, { s: CF.elec, sw: 2, op: 0.35, lc: 'round' });
-        electron(e.x, e.y, 5 * Math.max(k, 0.8));
+        // La estela sigue el movimiento total (al azar + deriva)
+        const ux = e.vx + (e.dx || 0), L = 9 * k, v = Math.hypot(ux, e.vy) || 1;
+        // Cerca del borde del círculo se desvanecen: el que sale por la derecha y
+        // entra por la izquierda no aparece ni desaparece de golpe
+        const dy = e.y - G.cy, borde = Math.sqrt(Math.max(0, G.r * G.r - dy * dy)) - Math.abs(e.x - G.cx);
+        const op = Math.max(0, Math.min(1, (borde - 6 * k) / (44 * k)));
+        if (op <= 0) return;
+        forma(`M${e.x - ux / v * L} ${e.y - e.vy / v * L} L${e.x} ${e.y}`, { s: CF.elec, sw: 2, op: 0.35 * op, lc: 'round' });
+        electron(e.x, e.y, 5 * Math.max(k, 0.8), false, op);
     });
     M.cat.forEach(c => cationMetal(c.x + (c.f < 2 ? M.def * M.d : 0), c.y, S.metal, q, 21 * k));
     if (S.deformar && M.def < 0.98) {

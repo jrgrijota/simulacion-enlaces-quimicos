@@ -17,9 +17,9 @@ const TEMA_PROPIO = {
 const DEFECTO = { ionico: ['Na', 'Cl', null], covalente: ['H', 'H', null] };
 const S = {
     modo: 'ionico', vista: 'atomos', activo: 2, metal: 'Na', solido: null, memo: {},
-    pausa: false, t: 0, giro: true, verFuerzas: false, verElectrones: false,
+    pausa: false, t: 0, giro: true, verFuerzas: true, verElectrones: false,
     conducir: false, deformar: false, empujar: 0, hielo: 1,
-    anim: null, drag: null, lay: null, pe: null, ion: null, met: null, clave3D: '',
+    anim: null, drag: null, arrastreAt: null, lay: null, pe: null, ion: null, met: null, clave3D: '',
     tag: '', t0Tag: 0, sello: null, sellados: new Set(), formadoAntes: false,
 };
 
@@ -109,6 +109,16 @@ function elegirElemento(sym) {
     // El siguiente hueco vacío pasa a ser el marcado
     for (let d = 1; d <= 2; d++) { const j = (i + d) % 3; if (Q.atomos[j].vacio) { S.activo = j; break; } }
     tras();
+}
+// Arrastrar un átomo a otro hueco: si está vacío, se mueve; si no, se intercambian.
+// Cambia el orden de los átomos, así que los enlaces empiezan de cero
+function moverAtomo(i, j) {
+    if (i === j) return;
+    const a = Q.atomos[i].sym, b = Q.atomos[j].sym;
+    Q.atomos[i].poner(b); Q.atomos[j].poner(a);
+    reiniciarEnlace();
+    if (Q.atomos[S.activo] && !Q.atomos[S.activo].vacio) { const v = Q.atomos.findIndex(x => x.vacio); if (v >= 0) S.activo = v; }
+    S.ion = null; S.anim = null; S.vista = 'atomos'; resetPruebas(); tras();
 }
 function quitarAtomo(i) {
     ponerAtomo(i, null); S.activo = i; S.ion = null; S.anim = null; S.vista = 'atomos'; resetPruebas(); tras();
@@ -236,7 +246,7 @@ function dibujarModelo() {
     const rot = rotuloModelo();
     let fs = ESC_MOVIL ? 14.5 : 15.5;
     while (fs > 11 && anchoT(rot, { fs, w: 600 }) + 36 > G.r * 1.85) fs -= 0.5;
-    marcoBorde(G.cx, G.cy, G.r, rot, fs);
+    marcoBorde(G.cx, G.cy, G.r, rot, fs, Q.formado && S.modo !== 'metalico');
 }
 function dibujarTira() {
     const t = LAY.tabla, g = geoTabla(), m = ESC_MOVIL;
@@ -471,7 +481,8 @@ function iniciarEventos(cv) {
     $('btn-recomponer').addEventListener('click', () => { resetPruebas(); S.sello = null; tras(); });
     $('sl-empujar').addEventListener('input', (e) => {
         S.empujar = +e.target.value; S.conducir = false;
-        if (S.vista === 'atomos' && S.empujar > 0) S.vista = 'capa';
+        // Al empujar, el modelo pasa solo a «Una capa» (donde se ve qué pasa con los iones)
+        if (Q.formado && S.vista !== 'capa' && S.empujar > 0) S.vista = 'capa';
         actualizarUI();
     });
     $('sl-calentar').addEventListener('input', (e) => {
@@ -486,14 +497,21 @@ function iniciarEventos(cv) {
         if (S.modo === 'metalico' || S.solido || S.vista !== 'atomos' || !S.lay) return;
         const el = electronEn(p);
         if (el && !(S.modo === 'covalente' && Q.formado)) { S.drag = { id: el.id, at: el.at, x: p.x, y: p.y }; if (e.cancelable) e.preventDefault(); return; }
+        // Pulsar en un núcleo: se puede arrastrar el átomo a otro hueco
+        const n = nucleoEn(p);
+        if (n) { S.arrastreAt = { i: n.i, x: p.x, y: p.y, x0: p.x, y0: p.y }; if (e.cancelable) e.preventDefault(); return; }
+        marcarHueco(p);
+    };
+    const marcarHueco = (p) => {
         const o = S.lay.it.find(o => Math.hypot(p.x - o.x, p.y - o.y) < o.R);
         if (o && (o.vacio || Q.atomos.every(a => !a.vacio))) { S.activo = o.i; actualizarUI(); }
     };
     const mover = (e) => {
         const p = coordsLienzo(e);
         if (S.drag) { S.drag.x = p.x; S.drag.y = p.y; if (e.cancelable) e.preventDefault(); return; }
+        if (S.arrastreAt) { S.arrastreAt.x = p.x; S.arrastreAt.y = p.y; if (e.cancelable) e.preventDefault(); return; }
         if (crystal3DDrag) { crystal3DMouseDragged(p.x, p.y); if (e.cancelable) e.preventDefault(); return; }
-        if (!e.touches) cv.style.cursor = (vista3D() && Math.hypot(p.x - LAY.G.cx, p.y - LAY.G.cy) < LAY.G.r) ? 'grab' : (S.vista === 'atomos' && electronEn(p)) ? 'grab' : '';
+        if (!e.touches) cv.style.cursor = (vista3D() && Math.hypot(p.x - LAY.G.cx, p.y - LAY.G.cy) < LAY.G.r) ? 'grab' : (S.vista === 'atomos' && (electronEn(p) || nucleoEn(p))) ? 'grab' : '';
     };
     const soltar = (e) => {
         if (S.drag) {
@@ -504,11 +522,20 @@ function iniciarEventos(cv) {
             if (S.anim) S.anim.e[d.id] = { x: d.x, y: d.y };
             return;
         }
+        if (S.arrastreAt) {
+            const d = S.arrastreAt, p = { x: d.x, y: d.y };
+            S.arrastreAt = null;
+            // Sin moverse es un clic normal (marca el hueco)
+            if (Math.hypot(d.x - d.x0, d.y - d.y0) < 8) { marcarHueco(p); return; }
+            const j = huecoDestino(p, d.i);
+            if (j !== null) moverAtomo(d.i, j);
+            return;
+        }
         if (crystal3DDrag) { const p = coordsLienzo(e); crystal3DMouseReleased(p.x, p.y); }
     };
     cv.addEventListener('mousedown', pulsar); window.addEventListener('mousemove', mover); window.addEventListener('mouseup', soltar);
     cv.addEventListener('touchstart', pulsar, { passive: false }); cv.addEventListener('touchmove', mover, { passive: false });
-    cv.addEventListener('touchend', soltar); cv.addEventListener('touchcancel', () => { S.drag = null; crystal3DDrag = null; });
+    cv.addEventListener('touchend', soltar); cv.addEventListener('touchcancel', () => { S.drag = null; S.arrastreAt = null; crystal3DDrag = null; });
     // ⚙: casillas del modelo
     $('chk-fuerzas').addEventListener('change', (e) => { S.verFuerzas = e.target.checked; });
     $('chk-electrones').addEventListener('change', (e) => { S.verElectrones = e.target.checked; });
