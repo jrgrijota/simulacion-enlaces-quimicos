@@ -523,7 +523,7 @@ function papelTabla(x, y, w, h, m) {
     const pi = THEME.paperInk, pd = THEME.fun ? '#4a5b6b' : THEME.paperInk;
     if (!m) {
         T(x + 22, y + 30, i18n.t('Elige los átomos'), { fs: 17, w: 700, c: pi });
-        partirTexto(i18n.t('Pulsa un elemento: entra en el hueco marcado del círculo.'), 212, { fs: 14, sys: true }).forEach((l, i) => T(x + 22, y + 53 + i * 18, l, { fs: 14, c: pd, sys: true }));
+        partirTexto(i18n.t('Pulsa un elemento: va al hueco del círculo.'), 212, { fs: 14, sys: true }).forEach((l, i) => T(x + 22, y + 53 + i * 18, l, { fs: 14, c: pd, sys: true }));
         forma(R(x + 22, y + 92, 14, 14, 3), { f: CF.metalT, s: pi, sw: 1.5 }); T(x + 42, y + 105, i18n.t('metal'), { fs: 14, c: pi, sys: true, w: 600 });
         forma(R(x + 96, y + 92, 14, 14, 3), { f: CF.nometT, s: pi, sw: 1.5 }); T(x + 116, y + 105, i18n.t('no metal'), { fs: 14, c: pi, sys: true, w: 600 });
         partirTexto(i18n.t('el número pequeño:') + ' ' + i18n.t('e⁻ en la capa externa'), w - 734, { fs: 13.5, sys: true }).slice(0, 4).forEach((l, i) => T(x + 722, y + 30 + i * 19, l, { fs: 13.5, c: pd, sys: true }));

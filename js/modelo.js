@@ -214,7 +214,7 @@ function dibujarAtomos(G) {
     }
     // Pista para arrastrar
     if (!ESC_MOVIL && activos().length >= 2 && !Q.formado) {
-        T(G.cx, G.cy + 176 * k, i18n.t('o arrastra un electrón al otro átomo'), { fs: 14.5, a: 'middle', c: THEME.textDim, sys: true });
+        T(G.cx, G.cy + 176 * k, i18n.t('o arrastra un electrón'), { fs: 14.5, a: 'middle', c: THEME.textDim, sys: true });
     }
     S.pe = pe;
 }
