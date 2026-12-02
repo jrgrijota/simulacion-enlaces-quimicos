@@ -9,6 +9,14 @@ const elecs = (n) => n === 1 ? i18n.t('electrón') : i18n.t('electrones');
 const pares = (n) => [i18n.t('ningún par'), i18n.t('un par'), i18n.t('dos pares'), i18n.t('tres pares')][n] || n;
 const fmtQ = (q) => q > 0 ? '+' + q : q < 0 ? '−' + (-q) : '0';
 const may = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+// Pulido del texto ya traducido: en catalán, el/del/al ante vocal (l'oxigen, de l'alumini);
+// fuera del español, mayúscula al empezar cada frase (los nombres de elementos van en minúscula)
+function pulir(s) {
+    if (typeof s !== 'string' || i18n.lang === 'es') return s;
+    if (i18n.lang === 'ca') s = s.replace(/\b(El|el|Del|del|Al|al) (hidrogen|oxigen|alumini)\b/g, (m, a, n) => ({ el: "l'", del: "de l'", al: "a l'" }[a.toLowerCase()]) .replace(/^./, c => a[0] === a[0].toUpperCase() ? c.toUpperCase() : c) + n);
+    if (i18n.lang === 'ca') s = s.replace(/\b(de|De) (hidrogen|oxigen|alumini)\b/g, (m, d, n) => d + "'" + n).replace(/\bde'/g, "d'");
+    return s.replace(/(^|[.!?] )([a-zà-ÿ])/g, (m, a, c) => a + c.toUpperCase());
+}
 
 // ── Nombres ─────────────────────────────────────────────────────────
 const ANION = { Cl: 'cloruro', F: 'fluoruro', O: 'óxido', S: 'sulfuro', N: 'nitruro', H: 'hidruro', C: 'carburo' };
@@ -18,7 +26,7 @@ function infoIonica() {
     const cats = [...new Set(act.filter(a => a.carga > 0).map(a => a.sym))], ans = [...new Set(act.filter(a => a.carga < 0).map(a => a.sym))];
     const f = formula(null, true);
     if (cats.length !== 1 || ans.length !== 1) return { f, nombre: null, apodo: i18n.t('un sólido iónico'), g: 'salF' };
-    const nombre = i18n.t(ANION[ans[0]] + ' de ' + CATION[cats[0]]);
+    const nombre = i18n.t('{an} de {cat}', { an: i18n.t(ANION[ans[0]]), cat: i18n.t(CATION[cats[0]]) });
     const apodo = { NaCl: i18n.t('la sal común'), CaO: i18n.t('la cal viva') }[f] || i18n.t('un sólido iónico');
     return { f, nombre, apodo, g: ans[0] === 'H' ? 'salG' : ans[0] === 'S' ? 'salA' : 'salF', monton: { NaCl: 'sal de mesa', CaO: 'cal viva' }[f] };
 }
@@ -184,7 +192,7 @@ function col1Solido() {
         const m = { diamante: 'diamante', mina: 'mina', cuarzo: 'cuarzo', hielo: 'hielo' }[d.obj];
         const luz = C.conducts;
         circuito(22, 68, m, { pila: true, luz });
-        T(217, 384, luz ? i18n.t('La bombilla se enciende: el grafito conduce') : i18n.t('La bombilla no se enciende: el {s} no conduce', { s: i18n.t(d.nombre) }).replace('el sílice', 'la sílice'), Object.assign({}, dim, { fs: 14, c: THEME.textDim }));
+        T(217, 384, luz ? i18n.t('La bombilla se enciende: el grafito conduce') : i18n.t('La bombilla no se enciende: ' + { diamond: 'el diamante', silica: 'la sílice', dryice: 'el hielo seco' }[S.solido] + ' no conduce'), Object.assign({}, dim, { fs: 14, c: THEME.textDim }));
         return;
     }
     // Brillo al rojo cuando se calienta mucho (no en el hielo seco)
@@ -219,16 +227,16 @@ function barraDoblada(f) {
 }
 function col1Metal() {
     const n = nom(S.metal);
-    titulo1(i18n.t('Así es en la realidad'), i18n.t('{m}, un metal, en un circuito', { m: n }));
+    titulo1(i18n.t('Así es en la realidad'), pulir(i18n.t('{m}, un metal, en un circuito', { m: n })));
     mesa(30, 404, 330);
     const M = S.met;
     if (S.deformar || (M && M.def > 0.01)) {
         barraDoblada(M ? M.def : 0);
-        T(217, 384, i18n.t('El {m} se dobla sin romperse', { m: n }), Object.assign({}, dim, { fs: 14, c: THEME.textDim }));
+        T(217, 384, pulir(i18n.t('El {m} se dobla sin romperse', { m: n })), Object.assign({}, dim, { fs: 14, c: THEME.textDim }));
         return;
     }
     circuito(22, 68, 'metal', { pila: S.conducir, luz: S.conducir, tinte: TINTE[S.metal]() });
-    T(217, 384, S.conducir ? i18n.t('La bombilla se enciende: el {m} conduce', { m: n }) : i18n.t('Pulsa «Conducir» para conectar la pila'), Object.assign({}, dim, { fs: 14, c: THEME.textDim }));
+    T(217, 384, S.conducir ? pulir(i18n.t('La bombilla se enciende: el {m} conduce', { m: n })) : i18n.t('Pulsa «Conducir» para conectar la pila'), Object.assign({}, dim, { fs: 14, c: THEME.textDim }));
 }
 // Punto de la sustancia que amplía el modelo (solo en escritorio)
 function puntoZoom() {
@@ -337,6 +345,11 @@ function panelOrden(o, base) {
     });
 }
 function estadoPanel() {
+    const e = estadoPanelBase();
+    e.msg = pulir(e.msg); if (e.nota) e.nota = e.nota.map(pulir);
+    return e;
+}
+function estadoPanelBase() {
     if (S.modo === 'metalico') return panelMetal();
     if (S.modo === 'covalente' && S.solido) return panelSolido();
     const act = activos();

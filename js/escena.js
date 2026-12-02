@@ -223,8 +223,8 @@ function draw() {
 }
 function rotuloModelo() {
     const m = ESC_MOVIL;
-    if (S.modo === 'metalico') return m ? i18n.t('Modelo de los átomos de un metal') : i18n.t('Modelo: así imaginamos los átomos del {m}', { m: nom(S.metal) });
-    if (vista3D()) return m ? i18n.t('Modelo: la celda del cristal') : S.solido ? i18n.t('Modelo: la celda del {s}', { s: i18n.t(SOLIDOS[S.solido].nombre) }).replace('del sílice', 'de la sílice') : i18n.t('Modelo: la celda del cristal iónico');
+    if (S.modo === 'metalico') return m ? i18n.t('Modelo de los átomos de un metal') : pulir(i18n.t('Modelo: así imaginamos los átomos del {m}', { m: nom(S.metal) }));
+    if (vista3D()) return m ? i18n.t('Modelo: la celda del cristal') : S.solido ? i18n.t('Modelo: la celda ' + { diamond: 'del diamante', graphite: 'del grafito', silica: 'de la sílice', dryice: 'del hielo seco' }[S.solido]) : i18n.t('Modelo: la celda del cristal iónico');
     if (S.modo === 'ionico' && Q.formado && S.vista === 'capa') {
         const inf = infoIonica();
         return m ? i18n.t('Modelo de una capa de iones') : inf.f === 'NaCl' ? i18n.t('Modelo: así imaginamos los iones de la sal') : i18n.t('Modelo: así imaginamos una capa de iones');
