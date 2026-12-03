@@ -501,7 +501,7 @@ function coordsLienzo(e) {
 // ── Cabecera en una sola fila en pantallas anchas ──
 // La frase guía, la reproducción, el enlace y Reiniciar suben a la fila del título; así la escena
 // gana la altura de una fila. Por debajo de ANCHO_UNA_FILA vuelven a su fila.
-const ANCHO_UNA_FILA = 1700;   // con la reproducción y el enlace en la cabecera hace falta más sitio (antes, 1400)
+const ANCHO_UNA_FILA = 1400;   // cabecera en una fila desde 1400 px (Juanra, 2026-11-28)
 function colocarCabecera() {
     const una = window.innerWidth >= ANCHO_UNA_FILA;
     const sup = document.querySelector('.barra-sup'), sus = document.querySelector('.barra-sus'), bot = document.querySelector('.botones-sup');

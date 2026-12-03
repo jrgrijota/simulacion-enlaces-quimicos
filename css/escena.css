@@ -135,6 +135,15 @@ body.cabecera-una-fila #btn-enlace .solo-ancho, body.cabecera-una-fila #btn-rein
 body.cabecera-una-fila #btn-enlace .solo-movil { display: inline; }
 body.cabecera-una-fila .transporte .boton-play { min-width: 40px; width: 40px; padding: 0; }
 body.cabecera-una-fila .transporte .boton-play .txt-l { display: none; }
+/* Cabecera en una fila entre 1400 y 1700 px: con la reproducción y el enlace no cabe todo
+   a lo ancho; el sello y «Retos» se quedan en icono para dejar sitio a la frase guía */
+@media (max-width: 1700px) {
+    body.cabecera-una-fila .botones-sup .sc-sello { width: 40px; padding: 0; justify-content: center; }
+    body.cabecera-una-fila .botones-sup .sc-sello span { display: none; }
+    body.cabecera-una-fila #btn-retos { min-width: 40px; width: 40px; padding: 0; }
+    body.cabecera-una-fila #btn-retos .btn-retos-txt { display: none; }
+    body.cabecera-una-fila .transporte .carril.ritmo .carril-btn { min-width: 32px; padding: 0 5px; }
+}
 @media (max-width: 1250px) {
     .botones-sup .sc-sello { width: 40px; padding: 0; justify-content: center; }
     .botones-sup .sc-sello span { display: none; }
