@@ -792,5 +792,23 @@ window.I18N_EN = {
     'Cada átomo de C está unido a 4 C formando un tetraedro.': 'Each C atom is bonded to 4 C, forming a tetrahedron.',
     'Cada átomo de C está unido a 3 C formando hexágonos en láminas planas.': 'Each C atom is bonded to 3 C, forming hexagons in flat sheets.',
     'Cada Si está unido a 4 O (tetraedro) y cada O a 2 Si.': 'Each Si is bonded to 4 O (tetrahedron) and each O to 2 Si.',
-    'Cada C está unido a 2 O por enlaces dobles: moléculas O=C=O.': 'Each C is bonded to 2 O by double bonds: O=C=O molecules.'
+    'Cada C está unido a 2 O por enlaces dobles: moléculas O=C=O.': 'Each C is bonded to 2 O by double bonds: O=C=O molecules.',
+  // Transporte, enlace para clase y teclado (v1.3)
+  "Enlace para clase": "Class link",
+  "Copia un enlace que abre la simulación tal como está ahora": "Copies a link that opens the simulation just as it is now",
+  "el enlace iónico": "the ionic bond",
+  "el enlace covalente": "the covalent bond",
+  "el enlace metálico": "the metallic bond",
+  "con {s}": "with {s}",
+  "(el enlace hay que formarlo otra vez)": "(the bond has to be formed again)",
+  "Ninguna partícula elegida": "No particle selected",
+  "Partícula {n} de {t} elegida, con {v} vecinas": "Particle {n} of {t} selected, with {v} neighbours",
+  "Hueco {l} vacío": "Slot {l} empty",
+  "Hueco {l}: {s}": "Slot {l}: {s}",
+  "Hueco {l} vacío: no hay átomo que mover": "Slot {l} is empty: there is no atom to move",
+  "{s} pasa al hueco {l}": "{s} moves to slot {l}",
+  "A B C o ↑ ↓: en «Los átomos», elegir el hueco; ← → mueven el átomo al hueco vecino; Intro marca el hueco": "A B C or ↑ ↓: in “The atoms”, choose the slot; ← → move the atom to the next slot; Enter marks the slot",
+  "Flechas: en «La celda», girar el cristal (Mayús: más fino); Intro elige una partícula y ver sus vecinas": "Arrows: in “The unit cell”, turn the crystal (Shift: finer); Enter selects a particle and shows its neighbours",
+  "Flechas: girar el cristal. Intro: elegir una partícula.": "Arrows: turn the crystal. Enter: select a particle.",
+  "A, B o C: elegir el hueco. Flechas izquierda y derecha: mover el átomo. Intro: marcar el hueco.": "A, B or C: choose the slot. Left and right arrows: move the atom. Enter: mark the slot."
 };

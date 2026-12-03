@@ -797,5 +797,23 @@ window.I18N_EU = {
     'Cada átomo de C está unido a 4 C formando un tetraedro.': 'C atomo bakoitza 4 C-ri lotuta dago, tetraedro bat osatuz.',
     'Cada átomo de C está unido a 3 C formando hexágonos en láminas planas.': 'C atomo bakoitza 3 C-ri lotuta dago, xafla lauetan hexagonoak osatuz.',
     'Cada Si está unido a 4 O (tetraedro) y cada O a 2 Si.': 'Si bakoitza 4 O-ri lotuta dago (tetraedroa), eta O bakoitza 2 Si-ri.',
-    'Cada C está unido a 2 O por enlaces dobles: moléculas O=C=O.': 'C bakoitza 2 O-ri lotuta dago lotura bikoitzen bidez: O=C=O molekulak.'
+    'Cada C está unido a 2 O por enlaces dobles: moléculas O=C=O.': 'C bakoitza 2 O-ri lotuta dago lotura bikoitzen bidez: O=C=O molekulak.',
+  // Transporte, enlace para clase y teclado (v1.3)
+  "Enlace para clase": "Klaserako esteka",
+  "Copia un enlace que abre la simulación tal como está ahora": "Simulazioa orain dagoen bezala irekitzen duen esteka kopiatzen du",
+  "el enlace iónico": "lotura ionikoa",
+  "el enlace covalente": "lotura kobalentea",
+  "el enlace metálico": "lotura metalikoa",
+  "con {s}": "{s} erabiliz",
+  "(el enlace hay que formarlo otra vez)": "(lotura berriro osatu behar da)",
+  "Ninguna partícula elegida": "Ez dago partikularik hautatuta",
+  "Partícula {n} de {t} elegida, con {v} vecinas": "{n}. partikula hautatuta ({t} guztira), {v} auzokiderekin",
+  "Hueco {l} vacío": "{l} zuloa hutsik",
+  "Hueco {l}: {s}": "{l} zuloa: {s}",
+  "Hueco {l} vacío: no hay átomo que mover": "{l} zuloa hutsik dago: ez dago atomorik mugitzeko",
+  "{s} pasa al hueco {l}": "{s} {l} zulora pasatzen da",
+  "A B C o ↑ ↓: en «Los átomos», elegir el hueco; ← → mueven el átomo al hueco vecino; Intro marca el hueco": "A B C edo ↑ ↓: «Atomoak» ikuspegian, zuloa aukeratu; ← → atomoa alboko zulora mugitzen dute; Sartu zuloa markatzen du",
+  "Flechas: en «La celda», girar el cristal (Mayús: más fino); Intro elige una partícula y ver sus vecinas": "Geziak: «Gelaxka» ikuspegian, kristala biratu (Maius: finago); Sartu-k partikula bat hautatzen du eta auzokideak erakusten ditu",
+  "Flechas: girar el cristal. Intro: elegir una partícula.": "Geziak: kristala biratu. Sartu: partikula bat hautatu.",
+  "A, B o C: elegir el hueco. Flechas izquierda y derecha: mover el átomo. Intro: marcar el hueco.": "A, B edo C: zuloa aukeratu. Ezkerreko eta eskuineko geziak: atomoa mugitu. Sartu: zuloa markatu."
 };

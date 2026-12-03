@@ -50,7 +50,7 @@ function layoutAtomos(G) {
 
 // Posición de cada electrón (id → { x, y, r, interno, op })
 function posElectrones(L) {
-    const out = {}, cov = S.modo === 'covalente', t = S.t;
+    const out = {}, cov = S.modo === 'covalente', t = tAnim();
     L.it.forEach(o => {
         if (o.vacio) return;
         const a = o.a, cExt = capaDib(a), sc = L.sc;
@@ -112,6 +112,8 @@ function huecoDestino(p, i) {
 }
 
 // Instantánea para animar un cambio (átomos que se acercan, electrón que salta)
+// Reloj de los dibujos: entre dos pasos de la simulación avanza la fracción que falta
+function tAnim() { return S.t + S.fr / 60; }
 function instantanea() {
     const G = geoModelo(); if (!G) return;
     const L = layoutAtomos(G), pe = posElectrones(L);
@@ -144,6 +146,8 @@ function dibujarAtomos(G) {
         for (let c = 0; c <= cExt; c++) if (a.enCapa(c) > 0 || c === cExt) capaOrbita(o.x, o.y, SR[c] * L.sc, c === cExt);
         if (S.activo === o.i && Q.atomos.every(x => !x.vacio)) forma(circ(o.x, o.y, o.R + 14 * k), { s: THEME.accent, sw: 2, dash: [6, 6], op: 0.8 });
     });
+    // Hueco elegido con el teclado (con el lienzo enfocado)
+    if (S.focoCv && S.selTec != null && L.it[S.selTec]) { const o = L.it[S.selTec]; forma(circ(o.x, o.y, o.R + 6 * k), { s: THEME.accent, sw: 3.5, op: 0.95 }); }
     // Electrones de las capas internas
     const posDe = (id) => {
         const p = pe[id]; if (!p) return null;
@@ -302,7 +306,7 @@ function dibujarCapaIonica(G) {
             const arriba = ya < planeY;
             let x = x0 + xa * esc + (arriba ? dx : 0), y = y0 + ya * esc + (arriba ? -dy - abre * 0.7 : abre * 0.3);
             if (Math.abs(x - G.cx) > G.r + 40 * k || Math.abs(y - G.cy) > G.r + 40 * k) continue;
-            if (vib) { const ph = si * 1.7 + i * 2.3 + j * 3.1; x += Math.sin(S.t * 9 + ph) * vib; y += Math.cos(S.t * 7.3 + ph) * vib; }
+            if (vib) { const ph = si * 1.7 + i * 2.3 + j * 3.1; x += Math.sin(tAnim() * 9 + ph) * vib; y += Math.cos(tAnim() * 7.3 + ph) * vib; }
             iones.push({ x, y, ya, kind: s.kind, arriba });
         }
     });
@@ -338,7 +342,7 @@ function electronesIones(iones, I, rIon) {
         cfg.forEach((n, c) => {
             const R = SR[c] * kk;
             forma(circ(o.x, o.y, R), { s: '#cfe3f3', sw: 0.8, dash: [2, 3], op: 0.7 });
-            for (let j = 0; j < n; j++) { const a = j * 2 * Math.PI / n + S.t * (0.6 - c * 0.12); forma(circ(o.x + R * Math.cos(a), o.y + R * Math.sin(a), 1.8), { f: CF.elec }); }
+            for (let j = 0; j < n; j++) { const a = j * 2 * Math.PI / n + tAnim() * (0.6 - c * 0.12); forma(circ(o.x + R * Math.cos(a), o.y + R * Math.sin(a), 1.8), { f: CF.elec }); }
         });
     });
 }
@@ -426,13 +430,14 @@ function dibujarCapaMetal(G) {
     M.e.forEach(e => {
         // La estela sigue el movimiento total (al azar + deriva)
         const ux = e.vx + (e.dx || 0), L = 9 * k, v = Math.hypot(ux, e.vy) || 1;
+        const ex = e.x + ux * S.fr, ey = e.y + e.vy * S.fr;      // a cámara lenta, entre dos pasos
         // Cerca del borde del círculo se desvanecen: el que sale por la derecha y
         // entra por la izquierda no aparece ni desaparece de golpe
-        const dy = e.y - G.cy, borde = Math.sqrt(Math.max(0, G.r * G.r - dy * dy)) - Math.abs(e.x - G.cx);
+        const dy = ey - G.cy, borde = Math.sqrt(Math.max(0, G.r * G.r - dy * dy)) - Math.abs(ex - G.cx);
         const op = Math.max(0, Math.min(1, (borde - 6 * k) / (44 * k)));
         if (op <= 0) return;
-        forma(`M${e.x - ux / v * L} ${e.y - e.vy / v * L} L${e.x} ${e.y}`, { s: CF.elec, sw: 2, op: 0.35 * op, lc: 'round' });
-        electron(e.x, e.y, 5 * Math.max(k, 0.8), false, op);
+        forma(`M${ex - ux / v * L} ${ey - e.vy / v * L} L${ex} ${ey}`, { s: CF.elec, sw: 2, op: 0.35 * op, lc: 'round' });
+        electron(ex, ey, 5 * Math.max(k, 0.8), false, op);
     });
     M.cat.forEach(c => cationMetal(c.x + (c.f < 2 ? M.def * M.d : 0), c.y, S.metal, q, 21 * k));
     if (S.deformar && M.def < 0.98) {
@@ -496,10 +501,13 @@ function dibujarCelda(G) {
     asegurarEscena3D();
     if (!crystal3DScene) return;
     VISTA3D.cx = G.cx; VISTA3D.cy = G.cy + 4 * G.k; VISTA3D.r = G.r * 1.1;
-    crystal3DAutoRotate = S.giro && !S.pausa;
+    crystal3DAutoRotate = false;      // el giro lo da escena.js en cada paso (sigue a la pausa y al ritmo)
     textFont(fuenteDib());
     limpiarP5();
+    const yaw0 = crystal3DYaw;
+    if (S.giro && !crystal3DDrag) crystal3DYaw += 0.0045 * S.fr;    // a cámara lenta, entre dos pasos
     drawCrystal3D();
+    crystal3DYaw = yaw0;
     const k = G.k, sc = crystal3DScene;
     // Grafito con la pila: el 4.º electrón de cada C avanza por la lámina hacia el polo +
     if (S.modo === 'covalente' && S.conducir) {

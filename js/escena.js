@@ -17,7 +17,7 @@ const TEMA_PROPIO = {
 const DEFECTO = { ionico: ['Na', 'Cl', null], covalente: ['H', 'H', null] };
 const S = {
     modo: 'ionico', vista: 'atomos', activo: 2, metal: 'Na', solido: null, memo: {},
-    pausa: false, t: 0, giro: true, verFuerzas: true, verElectrones: false,
+    t: 0, fr: 0, giro: true, verFuerzas: true, verElectrones: false,
     conducir: false, deformar: false, empujar: 0, hielo: 1,
     anim: null, drag: null, arrastreAt: null, lay: null, pe: null, ion: null, met: null, clave3D: '',
     tag: '', t0Tag: 0, sello: null, sellados: new Set(), formadoAntes: false,
@@ -186,8 +186,7 @@ function setup() {
     calcularEscena();
     const cv = createCanvas(CV_W, CV_H);
     cv.parent('canvas-container');
-    cv.elt.setAttribute('role', 'img');
-    cv.elt.setAttribute('aria-label', i18n.t('Escena de enlaces químicos: a la izquierda, la sustancia real; en el círculo, el modelo de sus átomos; a la derecha, lo que pasa. Los mandos están en los botones.'));
+    cv.elt.setAttribute('role', 'application');
     iniciarSelectorTema();
     iniciarEventos(cv.elt);
     // Pestaña oculta: el bucle se para y no se acumula trabajo
@@ -197,6 +196,7 @@ function setup() {
 }
 function pasos() {
     const G = LAY.G;
+    if (S.giro && vista3D() && !crystal3DDrag) crystal3DYaw += 0.0045;     // giro automático de la celda
     if (S.modo === 'ionico' && Q.formado) { prepararIonico(); pasoIonico(); }
     if (S.modo === 'metalico') pasoMetal(G);
     if (S.modo === 'covalente' && S.solido) {
@@ -209,7 +209,9 @@ function draw() {
     actualizarTema(TEMA_PROPIO);
     vigilarRendimiento();
     clear();
-    if (!S.pausa) { S.t += Math.min(0.05, deltaTime / 1000); pasos(); }
+    // Pausa, paso a paso y cámara lenta (js/escena-comun.js, apartado 10): cada paso es un fotograma
+    for (let n = pasosDelFotograma(); n > 0; n--) { S.t += 1 / 60; pasos(); }
+    S.fr = TIEMPO.pausa ? 0 : TIEMPO.fraccion;      // a cámara lenta, entre dos pasos se dibuja lo que va a pasar
     limpiarP5();
     dibujarFondo();
     dibujarSustancia();
@@ -422,6 +424,14 @@ function actualizarBotonesVivos() {
 
 function marcar(sel, on) { document.querySelectorAll(sel).forEach(b => { const a = on(b); b.classList.toggle('active', a); b.setAttribute(b.getAttribute('role') === 'tab' ? 'aria-selected' : 'aria-checked', String(a)); }); }
 function actualizarUI() {
+    // El lienzo se alcanza con Tab solo si hay algo que hacer con el teclado
+    const cvEl = document.querySelector('#canvas-container canvas');
+    if (cvEl) {
+        const t3 = vista3D(), ta = S.modo !== 'metalico' && !S.solido && S.vista === 'atomos';
+        cvEl.setAttribute('tabindex', t3 || ta ? '0' : '-1');
+        cvEl.setAttribute('aria-label', i18n.t('Escena de enlaces químicos: a la izquierda, la sustancia real; en el círculo, el modelo de sus átomos; a la derecha, lo que pasa. Los mandos están en los botones.')
+            + (t3 ? ' ' + i18n.t('Flechas: girar el cristal. Intro: elegir una partícula.') : ta ? ' ' + i18n.t('A, B o C: elegir el hueco. Flechas izquierda y derecha: mover el átomo. Intro: marcar el hueco.') : ''));
+    }
     marcar('[data-modo]', b => b.dataset.modo === S.modo);
     marcar('[data-vista]', b => b.dataset.vista === S.vista);
     document.querySelectorAll('[data-vista]').forEach(b => {
@@ -457,14 +467,29 @@ function actualizarUI() {
         mc.style.left = (covTToSlider(C.transition.T) / 10) + '%';
         pintarRelleno(sl);
     }
-    // Pausa
-    const bp = $('btn-pausa');
-    bp.innerHTML = S.pausa ? `<span aria-hidden="true">▶</span> <span class="solo-ancho">${i18n.t('Seguir')}</span>` : `<span aria-hidden="true">❚❚</span> <span class="solo-ancho">${i18n.t('Pausa')}</span>`;
-    bp.setAttribute('aria-pressed', String(S.pausa)); bp.title = S.pausa ? i18n.t('Seguir') : i18n.t('Pausa');
     const [t1, t2, t3] = frases();
     $('frase').innerHTML = `<strong><span class="solo-ancho">${t1}</span><span class="solo-movil">${t3}</span></strong><br><em>${t2}</em>`;
     $('frase').title = document.body.classList.contains('cabecera-una-fila') ? (t1 + ' ' + t2).replace(/<[^>]+>/g, '') : '';
     pintarMandos();
+}
+
+// ═════════ ENLACE PARA CLASE (js/escena-comun.js, apartado 11) ═════════
+const CLAVE_CRISTAL = { diamond: 'diamante', graphite: 'grafito', silica: 'silice', dryice: 'hielo-seco' };
+function parametrosClase(p) {
+    if (S.modo !== 'ionico') p.set('modo', S.modo);
+    if (S.modo === 'metalico') { if (S.metal !== 'Na') p.set('metal', S.metal.toLowerCase()); return; }
+    if (S.solido) { p.set('cristal', CLAVE_CRISTAL[S.solido]); return; }
+    ['a', 'b', 'c'].forEach((k, i) => {
+        const s = Q.atomos[i].vacio ? null : Q.atomos[i].sym;
+        if (s !== (DEFECTO[S.modo][i] || null)) p.set(k, s ? s.toLowerCase() : 'vacio');
+    });
+}
+function notaClase(partes) {
+    partes.push(i18n.t({ ionico: 'el enlace iónico', covalente: 'el enlace covalente', metalico: 'el enlace metálico' }[S.modo]));
+    if (S.modo === 'metalico') partes.push(i18n.t('con {s}', { s: S.metal }));
+    else if (S.solido) partes.push(i18n.t('con {s}', { s: i18n.t(SOLIDOS_EJ.find(x => x[1] === S.solido)[0]).toLowerCase() }));
+    else partes.push(i18n.t('con {s}', { s: Q.atomos.filter(a => !a.vacio).map(a => a.sym).join(', ') }));
+    if (Q.formado && S.modo !== 'metalico' && !S.solido) partes.push(i18n.t('(el enlace hay que formarlo otra vez)'));
 }
 
 // ── Eventos ───────────────────────────────────────────────────────────
@@ -474,9 +499,9 @@ function coordsLienzo(e) {
     return { x: (t.clientX - r.left) / r.width * CV_W, y: (t.clientY - r.top) / r.height * CV_H };
 }
 // ── Cabecera en una sola fila en pantallas anchas ──
-// La frase guía, Pausa y Reiniciar suben a la fila del título; así la escena
+// La frase guía, la reproducción, el enlace y Reiniciar suben a la fila del título; así la escena
 // gana la altura de una fila. Por debajo de ANCHO_UNA_FILA vuelven a su fila.
-const ANCHO_UNA_FILA = 1400;
+const ANCHO_UNA_FILA = 1700;   // con la reproducción y el enlace en la cabecera hace falta más sitio (antes, 1400)
 function colocarCabecera() {
     const una = window.innerWidth >= ANCHO_UNA_FILA;
     const sup = document.querySelector('.barra-sup'), sus = document.querySelector('.barra-sus'), bot = document.querySelector('.botones-sup');
@@ -485,9 +510,10 @@ function colocarCabecera() {
     if (una) {
         sup.insertBefore($('frase'), bot);
         bot.insertBefore($('btn-reiniciar'), bot.firstChild);
-        bot.insertBefore($('btn-pausa'), bot.firstChild);
+        bot.insertBefore($('btn-enlace'), bot.firstChild);
+        bot.insertBefore($('transporte'), bot.firstChild);
     } else {
-        sus.appendChild($('frase')); sus.appendChild($('btn-pausa')); sus.appendChild($('btn-reiniciar'));
+        sus.appendChild($('frase')); sus.appendChild($('transporte')); sus.appendChild($('btn-enlace')); sus.appendChild($('btn-reiniciar'));
     }
 }
 // Encaje de la escena (sustituye al de arranque-comun.js): el sello va en la
@@ -505,7 +531,6 @@ function ajustarEscena(cv) {
 function iniciarEventos(cv) {
     document.querySelectorAll('[data-modo]').forEach(b => b.addEventListener('click', () => cambiarModo(b.dataset.modo)));
     document.querySelectorAll('[data-vista]').forEach(b => b.addEventListener('click', () => cambiarVista(b.dataset.vista)));
-    $('btn-pausa').addEventListener('click', () => { S.pausa = !S.pausa; actualizarUI(); });
     $('btn-reiniciar').addEventListener('click', () => {
         S.sello = null;
         if (S.modo === 'metalico') { S.met = null; resetPruebas(); tras(); }
@@ -577,6 +602,41 @@ function iniciarEventos(cv) {
     cv.addEventListener('mousedown', pulsar); window.addEventListener('mousemove', mover); window.addEventListener('mouseup', soltar);
     cv.addEventListener('touchstart', pulsar, { passive: false }); cv.addEventListener('touchmove', mover, { passive: false });
     cv.addEventListener('touchend', soltar); cv.addEventListener('touchcancel', () => { S.drag = null; S.arrastreAt = null; crystal3DDrag = null; });
+    // Lo mismo con el teclado (el lienzo se enfoca con Tab). En «Los átomos»: A B C o ↑ ↓ eligen el hueco,
+    // ← → mueven el átomo al hueco vecino e Intro lo marca; en «La celda»: flechas giran y Intro elige una partícula.
+    cv.addEventListener('focus', () => { S.focoCv = true; if (S.selTec == null) S.selTec = Math.max(0, Q.atomos.findIndex(a => !a.vacio)); });
+    cv.addEventListener('blur', () => { S.focoCv = false; });
+    cv.addEventListener('keydown', (e) => {
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        const nombre = (i) => 'ABC'[i];
+        if (vista3D() && crystal3DScene) {
+            const f = e.shiftKey ? 0.03 : 0.12, sc = crystal3DScene, n = sc.atoms.length;
+            if (e.key === 'ArrowLeft') crystal3DYaw -= f;
+            else if (e.key === 'ArrowRight') crystal3DYaw += f;
+            else if (e.key === 'ArrowUp') crystal3DPitch = Math.max(-1.45, crystal3DPitch - f);
+            else if (e.key === 'ArrowDown') crystal3DPitch = Math.min(1.45, crystal3DPitch + f);
+            else if (e.key === 'Enter') {
+                const i = crystal3DSelected + (e.shiftKey ? -1 : 1), j = i >= n ? -1 : i < -1 ? n - 1 : i;
+                selectCrystal3DAtom(j);
+                const veci = j < 0 ? 0 : sc.bonds.filter(b => !b.weak && (b.i === j || b.j === j)).length;
+                anunciar({ tag: 'part-' + Date.now(), txt: j < 0 ? i18n.t('Ninguna partícula elegida') : i18n.t('Partícula {n} de {t} elegida, con {v} vecinas', { n: j + 1, t: n, v: veci }) });
+            } else return;
+            e.preventDefault(); return;
+        }
+        if (S.modo === 'metalico' || S.solido || S.vista !== 'atomos') return;
+        const i = S.selTec == null ? 0 : S.selTec, dir = { ArrowRight: 1, ArrowLeft: -1 }[e.key], letra = { a: 0, b: 1, c: 2, 1: 0, 2: 1, 3: 2 }[e.key.toLowerCase()];
+        const dice = (k) => { const a = Q.atomos[k]; anunciar({ tag: 'hueco-' + Date.now(), txt: a.vacio ? i18n.t('Hueco {l} vacío', { l: nombre(k) }) : i18n.t('Hueco {l}: {s}', { l: nombre(k), s: a.sym }) }); };
+        if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { S.selTec = (i + (e.key === 'ArrowDown' ? 1 : 2)) % 3; dice(S.selTec); }
+        else if (letra !== undefined) { S.selTec = letra; dice(letra); }
+        else if (dir) {
+            const j = i + dir;
+            if (Q.atomos[i].vacio) { anunciar({ tag: 'hueco-' + Date.now(), txt: i18n.t('Hueco {l} vacío: no hay átomo que mover', { l: nombre(i) }) }); }
+            else if (j >= 0 && j <= 2) { const s = Q.atomos[i].sym; moverAtomo(i, j); S.selTec = j; anunciar({ tag: 'mov-' + Date.now(), txt: i18n.t('{s} pasa al hueco {l}', { s, l: nombre(j) }) }); }
+        }
+        else if (e.key === 'Enter') { const o = S.lay && S.lay.it[i]; if (o && (o.vacio || Q.atomos.every(a => !a.vacio))) { S.activo = i; actualizarUI(); dice(i); } }
+        else return;
+        e.preventDefault();
+    });
     // ⚙: casillas del modelo
     $('chk-fuerzas').addEventListener('change', (e) => { S.verFuerzas = e.target.checked; });
     $('chk-electrones').addEventListener('change', (e) => { S.verElectrones = e.target.checked; });
@@ -592,6 +652,8 @@ function iniciarEventos(cv) {
             else document.exitFullscreen();
         } catch (err) { /* nada */ }
     });
+    // Pausa, paso a paso y cámara lenta (barra espaciadora, «.»): js/escena-comun.js
+    iniciarTransporte({ hueco: '#transporte', calentar: 30 });
     colocarCabecera();
     window.addEventListener('resize', colocarCabecera);
     if (window.ResizeObserver) { const ro = new ResizeObserver(() => fitCanvas()); document.querySelectorAll('.barra-sup, .barra-sus').forEach(n => ro.observe(n)); }
@@ -632,5 +694,11 @@ function iniciarEventos(cv) {
         metal:   (v) => { if (S.modo !== 'metalico') return; const sym = PERMITIDOS.metalico.find(s => s.toLowerCase() === v); if (sym) elegirElemento(sym); },
         cristal: (v) => { const id = { diamante: 'diamond', diamond: 'diamond', grafito: 'graphite', graphite: 'graphite', silice: 'silica', 'sílice': 'silica', silica: 'silica', 'hielo-seco': 'dryice', hieloseco: 'dryice', dryice: 'dryice' }[v]; if (id && S.modo === 'covalente') elegirSolido(id); },
         retos:   (v) => { if (si(v)) abrirRetos(); },
+        ...TIEMPO.ui.urlParam,
     });
+    // Enlace para clase: los mismos parámetros que lee aplicarParametrosUrl
+    iniciarEnlaceClase({ ruta: 'enlaces-quimicos', parametros: parametrosClase, nota: notaClase });
+    ayudaTeclado('panel-ayuda', [
+        i18n.t('A B C o ↑ ↓: en «Los átomos», elegir el hueco; ← → mueven el átomo al hueco vecino; Intro marca el hueco'),
+        i18n.t('Flechas: en «La celda», girar el cristal (Mayús: más fino); Intro elige una partícula y ver sus vecinas')]);
 }

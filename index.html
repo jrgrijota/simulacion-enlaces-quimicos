@@ -101,10 +101,11 @@
         </div>
     </header>
 
-    <!-- ── FILA DE CONTEXTO: frase guía · pausa · reiniciar ── -->
+    <!-- ── FILA DE CONTEXTO: frase guía · pausa y ritmo · enlace · reiniciar ── -->
     <div class="barra-sus">
         <p id="frase" class="sus-info"></p>
-        <button type="button" id="btn-pausa" class="boton-suelto" aria-pressed="false" title="Pausa"><span aria-hidden="true">❚❚</span> <span class="solo-ancho">Pausa</span></button>
+        <div id="transporte" class="transporte-hueco"></div>
+        <button id="btn-enlace" type="button" class="boton-suelto" aria-expanded="false" title="Copia un enlace que abre la simulación tal como está ahora"><span aria-hidden="true">🔗</span><span class="solo-ancho"> Enlace para clase</span><span class="sr-only solo-movil">Enlace para clase</span></button>
         <button type="button" id="btn-reiniciar" class="boton-suelto" title="Reiniciar"><span aria-hidden="true">↺</span> <span class="solo-ancho">Reiniciar</span></button>
     </div>
 
