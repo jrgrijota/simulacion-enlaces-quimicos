@@ -1,0 +1,142 @@
+/* ════════════════════════════════════════════════════
+   ESCENA PROPIA DE «ENLACES QUÍMICOS»
+   Lo común (cabecera, carriles, botones, paneles, retos, mandos sobre el
+   lienzo, móvil) está en css/escena-comun.css, que se carga antes.
+   Mandos sobre el lienzo: medidas con calc(var(--u) * N).
+════════════════════════════════════════════════════ */
+[hidden] { display: none !important; }
+.barra-sus .sus-info strong { font-weight: 600; }
+#btn-reiniciar { margin-left: 0; }
+
+/* ── Pruebas de la sustancia (columna «Así es en la realidad») ── */
+.mandos-prueba { gap: calc(var(--u) * 10); --col-nom: calc(var(--u) * 92); --col-val: calc(var(--u) * 74); }
+.mandos-prueba .fila-botones { display: grid; grid-template-columns: 1fr 1.2fr; gap: calc(var(--u) * 10); }
+.mandos-prueba[data-modo="metalico"] .fila-botones { grid-template-columns: 1fr 1fr; }
+.mandos-prueba[data-modo="metalico"] #btn-recomponer { grid-column: 1 / -1; }
+#escena .mandos-lienzo .boton-suelto { height: calc(var(--u) * 40); padding: 0 calc(var(--u) * 12); font-size: calc(var(--u) * var(--l15-5)); white-space: nowrap; min-width: 0; }
+#btn-conducir.active { border-color: var(--change); color: var(--change); background: var(--hundido); }
+.mandos-prueba .fila-deslizador { display: grid; grid-template-columns: var(--col-nom) minmax(0, 1fr) var(--col-val); align-items: center; column-gap: calc(var(--u) * 10); }
+body .mandos-prueba .fila-deslizador label { min-width: 0; color: var(--title); font: 600 calc(var(--u) * var(--l16)) var(--font-fun); white-space: nowrap; }
+.mandos-prueba .fila-deslizador input[type="range"] { width: 100%; min-width: 0; margin: calc(var(--u) * 6) 0 calc(var(--u) * 2); }
+.mandos-prueba .fila-deslizador .valor { min-width: 0; text-align: right; font: 700 calc(var(--u) * var(--l16-5)) var(--font-fun); white-space: nowrap; color: var(--title); }
+.mandos-prueba .valor.rojo, .mandos-prueba .marcas-empujar .rojo { color: #ff6b6b; }
+body.theme-light .mandos-prueba .valor.rojo, body.theme-light .mandos-prueba .marcas-empujar .rojo { color: #c0262d; }
+.mandos-prueba .marcas-empujar { position: relative; height: calc(var(--u) * 16); display: flex; justify-content: space-between; color: var(--muted); font-size: calc(var(--u) * var(--l12-5)); pointer-events: none; }
+.mandos-prueba .marcas-empujar span { white-space: nowrap; }
+.mandos-prueba .marcas-empujar .rojo { font-weight: 700; }
+#marca-cambio { position: absolute; transform: translateX(-50%); color: var(--hot); font-weight: 700; }
+#marca-cambio::before { content: ''; position: absolute; left: 50%; bottom: 100%; width: 2px; height: calc(var(--u) * 8); background: currentColor; }
+#sl-empujar.rojo { accent-color: #ff6b6b; }
+
+/* ── Ver: escala del modelo ── */
+#mandos-ver .carril.grande { height: calc(var(--u) * 40); padding: calc(var(--u) * 3); }
+#mandos-ver .carril.grande .carril-btn { font-size: calc(var(--u) * var(--l15-5)); }
+.carril-btn[disabled] { opacity: .38; cursor: not-allowed; }
+.carril-btn[disabled]:hover { color: var(--muted); }
+
+/* ── Capa de mandos: botones de cada unión, ✕, tabla periódica y ejemplos ── */
+.capa-mandos { position: absolute; inset: 0; pointer-events: none; }
+.capa-mandos > * { position: absolute; pointer-events: auto; }
+.capa-mandos .boton-suelto { box-sizing: border-box; }
+.boton-suelto.union { height: calc(var(--u) * 36); padding: 0 calc(var(--u) * 8); font-size: calc(var(--u) * var(--l14-5)); min-width: 0; white-space: nowrap; }
+.boton-suelto.union.sugerido { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.boton-suelto.union[disabled] { opacity: .38; cursor: not-allowed; box-shadow: none; }
+.boton-suelto.union[disabled]:hover { border-color: var(--line); }
+.quitar {
+    border-radius: 50%; border: 1.5px solid var(--line); background: var(--hundido); color: var(--muted);
+    font: 700 calc(var(--u) * var(--l13)) var(--font-fun); line-height: 1; padding: 0; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+}
+.quitar:hover { border-color: #ff6b6b; color: #ff6b6b; }
+
+/* Casillas de la tabla periódica (sobre el papel azul de la tira) */
+.celda-pt {
+    box-sizing: border-box; border-radius: calc(var(--u) * 6); padding: 0 calc(var(--u) * 6) 0 calc(var(--u) * 10);
+    display: flex; align-items: center; justify-content: space-between; cursor: pointer;
+    border: calc(var(--u) * 1.8) solid #24323f; box-shadow: calc(var(--u) * 2) calc(var(--u) * 3) 0 #24323f;
+    color: #24323f; font: 700 calc(var(--u) * var(--l16-5)) var(--font-fun);
+}
+.celda-pt.metal { background: #ffd2bf; }
+.celda-pt.nometal { background: #c4ecd9; }
+.celda-pt .num { font: 600 calc(var(--u) * var(--l12-5)) system-ui, sans-serif; color: #4a5b6b; }
+.celda-pt:hover:not([disabled]) { border-color: #0a7fb0; }
+.celda-pt.elegida { border: calc(var(--u) * 3.2) solid #0a7fb0; }
+.celda-pt.apagada, .celda-pt.fantasma {
+    background: none; box-shadow: none; border: calc(var(--u) * 1.5) dashed #8aa3b8; color: #8aa3b8; cursor: default;
+    justify-content: center; padding: 0;
+}
+.celda-pt.apagada .num { display: none; }
+.celda-pt .insignia {
+    position: absolute; right: calc(var(--u) * -9); top: calc(var(--u) * -9); min-width: calc(var(--u) * 17); height: calc(var(--u) * 17);
+    padding: 0 calc(var(--u) * 3); box-sizing: border-box; border-radius: 999px; background: #0a7fb0; border: calc(var(--u) * 1.5) solid #071a2b;
+    color: #fff; font: 700 calc(var(--u) * var(--l10-5)) var(--font-fun); display: flex; align-items: center; justify-content: center; white-space: nowrap;
+}
+.celda-pt:focus-visible, .quitar:focus-visible, .union:focus-visible, .ejemplo:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+body.theme-contrast .celda-pt.metal, body.theme-contrast .celda-pt.nometal { box-shadow: none; border-color: #fff; }
+
+/* Ejemplos y sólidos covalentes */
+.fila-ejemplos { display: flex; align-items: center; gap: calc(var(--u) * 8); flex-wrap: nowrap; }
+.capa-mandos .boton-suelto.ejemplo { height: 100%; padding: 0 calc(var(--u) * 14); font-size: calc(var(--u) * var(--l16)); min-width: 0; }
+.capa-mandos .boton-suelto.ejemplo.pequeño { padding: 0 calc(var(--u) * 11); font-size: calc(var(--u) * var(--l13-5)); }
+.capa-mandos .boton-suelto.ejemplo.active { border-color: var(--accent); color: var(--accent); background: var(--hundido); }
+.boton-suelto.ejemplo sub { font-size: .7em; line-height: 0; }
+.rotulo-solidos { color: var(--muted); font: 600 calc(var(--u) * var(--l15)) var(--font-fun); margin-right: calc(var(--u) * 4); }
+
+/* Álbum: los sellos llevan la fórmula */
+.album-compuestos { grid-template-columns: repeat(6, 1fr); }
+.album-compuestos .sello { font-size: .72rem; }
+.album-tabla .mat-fila { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; }
+.album-tabla .mat-celda strong sub { font-size: .7em; }
+
+@media (max-width: 760px) {
+    .barra-sus { flex-wrap: wrap; }
+    .barra-sus .sus-info em, .barra-sus .sus-info br { display: none; }
+    #btn-pausa, #btn-reiniciar { width: 40px; min-width: 40px; padding: 0; }
+    .fila-ejemplos { justify-content: space-between; gap: calc(var(--u) * 6); }
+    .capa-mandos .boton-suelto.ejemplo { padding: 0 calc(var(--u) * 10); font-size: calc(var(--u) * var(--l14)); }
+    .capa-mandos .boton-suelto.ejemplo.pequeño { padding: 0 calc(var(--u) * 8); font-size: calc(var(--u) * var(--l13)); }
+    .celda-pt { justify-content: center; padding: 0; font-size: calc(var(--u) * var(--l14)); }
+    .mandos-prueba { --col-nom: calc(var(--u) * 84); --col-val: calc(var(--u) * 70); }
+    .album-tabla .mat-fila { grid-template-columns: repeat(3, 1fr); }
+}
+
+/* ── Cabecera: sello «simulaciencia.es» y pantalla completa ──
+   El sello (js/sello.js) se mete en .botones-sup y aquí toma la forma de
+   los botones; va entre Retos y pantalla completa / ajustes. */
+.botones-sup { align-items: center; }
+.botones-sup #btn-ayuda, .botones-sup #btn-pausa, .botones-sup #btn-reiniciar { order: 0; }
+.botones-sup #btn-retos { order: 1; }
+.botones-sup .sc-sello {
+    order: 2; position: static !important; transform: none !important; opacity: 1;
+    height: 40px; box-sizing: border-box; padding: 0 14px 0 10px; gap: 7px;
+    border-radius: 999px; border: 1.5px solid var(--line); background: var(--panel);
+    box-shadow: 0 3px 0 var(--boton-sombra); color: var(--title);
+    font: 600 .9rem var(--font-fun); backdrop-filter: none; -webkit-backdrop-filter: none;
+}
+.botones-sup .sc-sello:hover, .botones-sup .sc-sello:focus-visible { border-color: var(--accent); }
+.botones-sup .sc-sello svg { width: 18px; height: 18px; }
+.botones-sup #btn-pantalla { order: 3; color: var(--muted); }
+.botones-sup #btn-pantalla:hover, .botones-sup #btn-pantalla[aria-pressed="true"] { color: var(--accent); }
+.botones-sup #theme-btn { order: 4; }
+.botones-sup .theme-panel { order: 5; }
+body .simulation-panel { padding-bottom: 14px; }
+
+/* Cabecera en una sola fila (pantallas de 1400 px o más, js/escena.js) */
+body.cabecera-una-fila .barra-sup { grid-template-columns: auto auto minmax(0, 1fr) auto; padding-bottom: 10px; }
+body.cabecera-una-fila .barra-sup .sus-info { font-size: .82rem; line-height: 1.25; margin: 0; padding-left: 6px;
+    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+body.cabecera-una-fila .barra-sus { display: none; }
+body.cabecera-una-fila .barra-sup .sus-info br { display: none; }
+body.cabecera-una-fila .barra-sup .sus-info em { margin-left: .3em; }
+body.cabecera-una-fila .marca-sim h1 { font-size: 1.5rem; }
+body.cabecera-una-fila .barra-sup .modos .carril-btn { padding: 0 16px; }
+body.cabecera-una-fila #btn-pausa, body.cabecera-una-fila #btn-reiniciar { width: 40px; padding: 0; }
+body.cabecera-una-fila #btn-pausa .solo-ancho, body.cabecera-una-fila #btn-reiniciar .solo-ancho { display: none; }
+@media (max-width: 1250px) {
+    .botones-sup .sc-sello { width: 40px; padding: 0; justify-content: center; }
+    .botones-sup .sc-sello span { display: none; }
+}
+@media (max-width: 760px) {
+    .botones-sup #btn-pantalla { display: none; }
+    body .simulation-panel { padding-bottom: 14px; }
+}

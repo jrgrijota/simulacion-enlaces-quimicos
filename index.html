@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Enlaces Químicos</title>
     <!-- Página pública de esta simulación: simulaciencia.es. Esta dirección (github.io) es la que carga la web dentro de un iframe; la canónica evita que los buscadores la indexen como página aparte. -->
-    <meta name="description" content="Enlace iónico, covalente y metálico: cómo los átomos ganan, comparten o deslocalizan electrones, con redes iónicas, cristales covalentes y metales maleables.">
+    <meta name="description" content="Enlace iónico, covalente y metálico: cómo los átomos ceden, comparten o ponen en común electrones, junto a la sustancia real y sus propiedades: la sal se parte, el metal se dobla y el grafito conduce.">
     <link rel="canonical" id="canonical" href="https://simulaciencia.es/simulaciones/enlaces-quimicos/">
     <script>(function(){var d={"en":"en/simulations/","ca":"ca/simulacions/","eu":"eu/simulazioak/","gl":"gl/simulacions/"}[new URLSearchParams(location.search).get('lang')];if(d)document.getElementById('canonical').href='https://simulaciencia.es/'+d+'enlaces-quimicos/';})();</script>
     <script src="js/i18n-en.js"></script>
@@ -15,70 +15,200 @@
     <script src="js/i18n.js"></script>
     <script src="js/vendor/p5.min.js"></script>
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/estilo-juego.css">
+    <link rel="stylesheet" href="css/escena-comun.css">
+    <link rel="stylesheet" href="css/escena.css">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <script src="js/estadisticas.js" data-sim="sim-enlaces-quimicos"></script>
-    <script src="js/sello.js" data-contenedor="#canvas-holder" data-esquina="tl"></script>
+    <!-- El sello va en la cabecera, entre Retos y los botones de la derecha (css/escena.css lo coloca) -->
+    <script src="js/sello.js" data-contenedor=".botones-sup"></script>
 </head>
-<body>
+<body class="escena-enlaces">
+    <!-- Tema guardado, antes de pintar: Pizarra (oscuro) por defecto; ?tema=simulaciencia|claro|oscuro|contraste manda -->
+    <script>(function(){var t=null;try{t=localStorage.getItem('sim-enlaces-tema');}catch(e){}var q={simulaciencia:'marca',marca:'marca',claro:'light',contraste:'contrast',oscuro:'dark'}[new URLSearchParams(location.search).get('tema')];if(q)t=q;var c=document.body.classList;if(t==='marca')c.add('theme-light','theme-marca');else if(t==='light'||t==='contrast')c.add('theme-'+t);})();</script>
 
-    <aside class="sidebar">
-        <div class="sidebar-inner">
-
-            <div class="sim-header">
-                <div class="sim-logo">⚗</div>
-                <div>
-                    <div class="sim-title">Enlaces Químicos</div>
-                    <div class="sim-subtitle">Modelo de Bohr · Enlace Iónico</div>
+    <!-- ── CABECERA COMÚN ─────────────────────────────────────── -->
+    <header class="barra-sup">
+        <div class="marca-sim">
+            <svg class="header-icon-svg" width="42" height="42" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <defs><radialGradient id="ico-e" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#e3f6ff"/><stop offset=".6" stop-color="#5cc8ff"/><stop offset="1" stop-color="#1f7fb8"/></radialGradient></defs>
+                <rect x="1.2" y="1.2" width="37.6" height="37.6" rx="11" fill="#1f5d8c" stroke="#071a2b" stroke-width="2.4"/>
+                <circle cx="15" cy="20" r="9.5" fill="none" stroke="#d7ecff" stroke-width="1.6" stroke-dasharray="3 2.4"/>
+                <circle cx="25" cy="20" r="9.5" fill="none" stroke="#d7ecff" stroke-width="1.6" stroke-dasharray="3 2.4"/>
+                <circle cx="15" cy="20" r="4" fill="#b48cff" stroke="#071a2b" stroke-width="1.2"/>
+                <circle cx="25" cy="20" r="4" fill="#6fd36a" stroke="#071a2b" stroke-width="1.2"/>
+                <circle cx="20" cy="13" r="2.6" fill="url(#ico-e)" stroke="#071a2b" stroke-width=".9"/>
+                <circle cx="20" cy="27" r="2.6" fill="url(#ico-e)" stroke="#071a2b" stroke-width=".9"/>
+            </svg>
+            <h1>Enlaces químicos</h1>
+        </div>
+        <div class="carril modos" role="tablist" aria-label="Tipo de enlace">
+            <button type="button" class="carril-btn" id="modo-ionico" data-modo="ionico" role="tab" aria-selected="true">Iónico</button>
+            <button type="button" class="carril-btn" id="modo-covalente" data-modo="covalente" role="tab" aria-selected="false">Covalente</button>
+            <button type="button" class="carril-btn" id="modo-metalico" data-modo="metalico" role="tab" aria-selected="false">Metálico</button>
+        </div>
+        <div class="botones-sup">
+            <button id="btn-ayuda" type="button" class="boton-suelto boton-redondo" aria-expanded="false" aria-controls="panel-ayuda" title="¿Qué es un enlace?" aria-label="¿Qué es un enlace?">?</button>
+            <button id="btn-retos" type="button" class="boton-suelto boton-retos" aria-expanded="false" aria-controls="panel-retos"><span aria-hidden="true">★</span> <span class="btn-retos-txt">Retos</span></button>
+            <button id="btn-pantalla" type="button" class="boton-suelto boton-redondo" aria-pressed="false" title="Pantalla completa" aria-label="Pantalla completa">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>
+            </button>
+            <button id="theme-btn" class="theme-btn" title="Ajustes" aria-label="Ajustes" aria-expanded="false">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M19.14,12.94c0.04-0.3,0.06-0.61,0.06-0.94c0-0.32-0.02-0.64-0.07-0.94l2.03-1.58
+                    c0.18-0.14,0.23-0.41,0.12-0.61l-1.92-3.32c-0.12-0.22-0.37-0.29-0.59-0.22l-2.39,0.96
+                    c-0.5-0.38-1.03-0.7-1.62-0.94L14.4,2.81c-0.04-0.24-0.24-0.41-0.48-0.41h-3.84
+                    c-0.24,0-0.43,0.17-0.47,0.41L9.25,5.35C8.66,5.59,8.12,5.92,7.63,6.29L5.24,5.33
+                    c-0.22-0.08-0.47,0-0.59,0.22L2.74,8.87C2.62,9.08,2.66,9.34,2.86,9.48l2.03,1.58
+                    C4.84,11.36,4.8,11.69,4.8,12s0.02,0.64,0.07,0.94l-2.03,1.58c-0.18,0.14-0.23,0.41-0.12,0.61
+                    l1.92,3.32c0.12,0.22,0.37,0.29,0.59,0.22l2.39-0.96c0.5,0.38,1.03,0.7,1.62,0.94
+                    l0.36,2.54c0.05,0.24,0.24,0.41,0.48,0.41h3.84c0.24,0,0.44-0.17,0.47-0.41l0.36-2.54
+                    c0.59-0.24,1.13-0.56,1.62-0.94l2.39,0.96c0.22,0.08,0.47,0,0.59-0.22l1.92-3.32
+                    c0.12-0.22,0.07-0.47-0.12-0.61L19.14,12.94z
+                    M12,15.6c-1.98,0-3.6-1.62-3.6-3.6s1.62-3.6,3.6-3.6s3.6,1.62,3.6,3.6S13.98,15.6,12,15.6z"/>
+                </svg>
+            </button>
+            <div id="theme-panel" class="theme-panel" aria-hidden="true">
+                <p class="theme-panel-title">Tema visual</p>
+                <div class="theme-options">
+                    <button class="theme-opt" data-theme="marca">
+                        <span class="theme-swatch marca-swatch"></span>SimulaCiencia
+                    </button>
+                    <button class="theme-opt active" data-theme="dark">
+                        <span class="theme-swatch dark-swatch"></span>Oscuro
+                    </button>
+                    <button class="theme-opt" data-theme="light">
+                        <span class="theme-swatch light-swatch"></span>Claro
+                    </button>
+                    <button class="theme-opt" data-theme="contrast">
+                        <span class="theme-swatch contrast-swatch"></span>Alto contraste
+                    </button>
                 </div>
+                <p class="theme-panel-title">En el modelo</p>
+                <label class="check-row" for="chk-fuerzas">
+                    <input type="checkbox" id="chk-fuerzas" checked>
+                    <span>Fuerzas entre los dos bloques (al empujar la sal)</span>
+                </label>
+                <label class="check-row" for="chk-electrones">
+                    <input type="checkbox" id="chk-electrones">
+                    <span>Ver electrones de los iones (en «Una capa»)</span>
+                </label>
+                <label class="check-row" for="chk-giro">
+                    <input type="checkbox" id="chk-giro" checked>
+                    <span>Giro automático de la celda</span>
+                </label>
             </div>
+        </div>
+    </header>
 
-            <div class="card mode-card">
-                <select id="mode-select" aria-label="Tipo de enlace">
-                    <option value="IONIC">Enlace Iónico</option>
-                    <option value="COVALENT">Enlace Covalente</option>
-                    <option value="METALLIC">Enlace Metálico</option>
-                </select>
-            </div>
+    <!-- ── FILA DE CONTEXTO: frase guía · pausa · reiniciar ── -->
+    <div class="barra-sus">
+        <p id="frase" class="sus-info"></p>
+        <button type="button" id="btn-pausa" class="boton-suelto" aria-pressed="false" title="Pausa"><span aria-hidden="true">❚❚</span> <span class="solo-ancho">Pausa</span></button>
+        <button type="button" id="btn-reiniciar" class="boton-suelto" title="Reiniciar"><span aria-hidden="true">↺</span> <span class="solo-ancho">Reiniciar</span></button>
+    </div>
 
-            <div class="card is-expanded" id="mode-info-card">
-                <button class="card-trigger">Descripción <span class="card-chevron">▼</span></button>
-                <div class="card-body" id="mode-info-wrapper">
-                    <div class="info-section" id="mode-info-content"></div>
-                    <div id="mode-info" class="info-section"></div>
+    <div class="app-container">
+        <main class="simulation-panel">
+            <div id="escena" class="escena">
+                <div id="canvas-container"></div>
+
+                <!-- Pruebas de la sustancia (columna «Así es en la realidad») -->
+                <div id="mandos-prueba" class="mandos-lienzo mandos-prueba" hidden>
+                    <div class="fila-botones">
+                        <button type="button" id="btn-conducir" class="boton-suelto" aria-pressed="false">⚡ Conducir</button>
+                        <button type="button" id="btn-deformar" class="boton-suelto" aria-pressed="false">Deformar</button>
+                        <button type="button" id="btn-recomponer" class="boton-suelto">↺ Recomponer</button>
+                    </div>
+                    <div class="fila-deslizador" id="fila-empujar">
+                        <label for="sl-empujar">Empujar</label>
+                        <div class="pista">
+                            <input type="range" id="sl-empujar" min="0" max="150" step="1" value="0">
+                            <div class="marcas-empujar" aria-hidden="true"><span>elástico</span><span>desliza</span><span class="rojo">se parte</span></div>
+                        </div>
+                        <span class="valor" id="val-empujar">0 %</span>
+                    </div>
+                    <div class="fila-deslizador" id="fila-calentar">
+                        <label for="sl-calentar">Calentar</label>
+                        <div class="pista">
+                            <input type="range" id="sl-calentar" min="0" max="1000" step="1" value="0">
+                            <div class="marcas-empujar" aria-hidden="true"><span id="marca-cambio"></span></div>
+                        </div>
+                        <span class="valor" id="val-calentar">25 °C</span>
+                    </div>
                 </div>
+
+                <!-- Ver: escala del modelo -->
+                <div id="mandos-ver" class="mandos-lienzo">
+                    <div class="carril grande" role="radiogroup" aria-label="Ver">
+                        <button type="button" class="carril-btn" data-vista="atomos" role="radio" aria-checked="true">Los átomos</button>
+                        <button type="button" class="carril-btn" data-vista="capa" role="radio" aria-checked="false">Una capa</button>
+                        <button type="button" class="carril-btn" data-vista="celda" role="radio" aria-checked="false">La celda</button>
+                    </div>
+                </div>
+
+                <!-- Botones de cada unión, × de cada átomo, tabla periódica y ejemplos (los coloca escena.js) -->
+                <div id="capa-mandos" class="capa-mandos"></div>
             </div>
+            <div id="anuncio" class="sr-only" aria-live="polite"></div>
+        </main>
+    </div>
 
-            <div style="padding: 0 2px;">
-                <button id="pause-btn" onclick="togglePause()" style="width:100%; font-size:12px; padding: 7px 10px;">⏸ Pausar</button>
+    <!-- ── AYUDA ── -->
+    <div id="panel-ayuda" class="panel-flotante panel-ayuda" hidden>
+        <div class="panel-cab"><h2>¿Qué es un enlace?</h2><button type="button" class="boton-cerrar" data-cerrar="panel-ayuda" aria-label="Cerrar">✕</button></div>
+        <p>Los átomos se unen porque así quedan con su capa externa completa: 8 electrones (o 2 si solo tienen la primera capa). Lo consiguen de tres maneras.</p>
+        <ul class="key-ideas">
+            <li data-i18n="<strong>Iónico:</strong> un metal cede electrones a un no metal. Los dos quedan con la capa externa completa y con cargas opuestas, y se atraen. Cada ion atrae a todos sus vecinos: no hay moléculas, hay una red. Prueba NaCl, MgCl₂ o Na₂O."><strong>Iónico:</strong> un metal cede electrones a un no metal. Los dos quedan con la capa externa completa y con cargas opuestas, y se atraen. Cada ion atrae a todos sus vecinos: no hay moléculas, hay una red. Prueba NaCl, MgCl₂ o Na₂O.</li>
+            <li data-i18n="<strong>Covalente:</strong> dos no metales comparten pares de electrones; cada par cuenta para los dos átomos que une. En el <em>enlace dativo</em> el par lo pone un solo átomo. Monta el SO₂ (O, S, O): «Compartir» dos veces en O=S y «Dativo» en S→O."><strong>Covalente:</strong> dos no metales comparten pares de electrones; cada par cuenta para los dos átomos que une. En el <em>enlace dativo</em> el par lo pone un solo átomo. Monta el SO₂ (O, S, O): «Compartir» dos veces en O=S y «Dativo» en S→O.</li>
+            <li data-i18n="<strong>Metálico:</strong> los átomos de un metal ceden sus electrones de valencia a un mar común que mantiene unidos a los cationes."><strong>Metálico:</strong> los átomos de un metal ceden sus electrones de valencia a un mar común que mantiene unidos a los cationes.</li>
+            <li data-i18n="<strong>Dos lados de la escena:</strong> a la izquierda, la sustancia real y sus pruebas; en el círculo, el modelo con el que imaginamos por qué se comporta así. «Ver» amplía más o menos el modelo."><strong>Dos lados de la escena:</strong> a la izquierda, la sustancia real y sus pruebas; en el círculo, el modelo con el que imaginamos por qué se comporta así. «Ver» amplía más o menos el modelo.</li>
+        </ul>
+        <p class="nota">Los átomos se dibujan con el modelo de capas de Bohr y en línea: la forma real de las moléculas puede ser otra. En el laboratorio no se juntan átomos sueltos: los elementos reaccionan entre sí.</p>
+    </div>
+
+    <!-- ── RETOS Y ÁLBUM (ocultos por defecto) ──────────────────── -->
+    <aside id="panel-retos" class="panel-retos" hidden aria-labelledby="titulo-retos">
+        <div class="panel-cab"><h2 id="titulo-retos">Retos <small id="retos-modo" class="retos-modo"></small></h2><button type="button" class="boton-cerrar" data-cerrar="panel-retos" aria-label="Cerrar">✕</button></div>
+        <ol id="lista-retos" class="lista-retos"></ol>
+        <div class="album-cab"><h2>Álbum de compuestos</h2><span id="album-cuenta" class="album-cuenta">0 / 24</span></div>
+        <div id="album-mini" class="album-mini album-compuestos"></div>
+        <p class="nota" id="nota-album">Cada compuesto se gana al formar su enlace.</p>
+        <div class="retos-botones">
+            <button type="button" id="btn-ver-album" class="boton-suelto">Ver el álbum</button>
+            <button type="button" id="btn-borrar" class="boton-suelto boton-peligro">↺ Borrar lo conseguido</button>
+        </div>
+        <div id="confirmar-borrar" class="confirmar" hidden>
+            <p>¿Borrar los retos y sellos conseguidos en este navegador?</p>
+            <div class="retos-botones">
+                <button type="button" id="btn-borrar-si" class="boton-suelto boton-peligro">Sí, borrar</button>
+                <button type="button" id="btn-borrar-no" class="boton-suelto">Cancelar</button>
             </div>
-
-            <div id="ui-overlay"></div>
-
         </div>
     </aside>
-
-    <div id="canvas-holder">
-        <div id="sim-frame"></div>
-        <div id="atom-controls-row">
-            <div id="ctrl-0" class="atom-ctrl"></div>
-            <div id="bond-01" class="bond-connector" style="display:none"></div>
-            <div id="ctrl-1" class="atom-ctrl"></div>
-            <div id="bond-12" class="bond-connector" style="display:none"></div>
-            <div id="ctrl-2" class="atom-ctrl"></div>
+    <div id="album" class="album-modal" hidden role="dialog" aria-modal="true" aria-labelledby="titulo-album">
+        <div class="album-caja">
+            <div class="panel-cab"><h2 id="titulo-album">Álbum de compuestos</h2><button type="button" class="boton-cerrar" data-cerrar="album" aria-label="Cerrar">✕</button></div>
+            <p class="nota">Cada sello se gana al formar el enlace del compuesto en el círculo. ¿Cuántos sabes formar?</p>
+            <div id="album-tabla" class="album-tabla"></div>
         </div>
     </div>
 
+    <script src="js/escena-comun.js"></script>
+    <script src="js/arranque-comun.js"></script>
+    <script src="js/dibujo-comun.js"></script>
+    <script src="js/parametros.js"></script>
+    <script src="js/retos-comun.js"></script>
+    <script src="js/quimica.js"></script>
     <script src="js/crystal-structures.js"></script>
     <script src="js/crystal-shear.js"></script>
     <script src="js/covalent-crystals.js"></script>
     <script src="js/crystal-3d.js"></script>
-    <script src="js/covalent-crystal-mode.js"></script>
-    <script src="js/parametros.js"></script>
-    <script src="js/sketch.js"></script>
-    <script>
-        document.querySelectorAll('.card-trigger').forEach(btn => {
-            btn.addEventListener('click', () => btn.closest('.card').classList.toggle('is-expanded'));
-        });
-    </script>
+    <script src="js/solidos.js"></script>
+    <script src="js/retos.js"></script>
+    <script src="js/dibujo.js"></script>
+    <script src="js/modelo.js"></script>
+    <script src="js/sustancia.js"></script>
+    <script src="js/escena.js"></script>
 </body>
 </html>
