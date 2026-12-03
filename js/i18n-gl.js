@@ -789,5 +789,23 @@ window.I18N_GL = {
     'Cada átomo de C está unido a 4 C formando un tetraedro.': 'Cada átomo de C está unido a 4 C formando un tetraedro.',
     'Cada átomo de C está unido a 3 C formando hexágonos en láminas planas.': 'Cada átomo de C está unido a 3 C formando hexágonos en láminas planas.',
     'Cada Si está unido a 4 O (tetraedro) y cada O a 2 Si.': 'Cada Si está unido a 4 O (tetraedro) e cada O, a 2 Si.',
-    'Cada C está unido a 2 O por enlaces dobles: moléculas O=C=O.': 'Cada C está unido a 2 O por enlaces dobres: moléculas O=C=O.'
+    'Cada C está unido a 2 O por enlaces dobles: moléculas O=C=O.': 'Cada C está unido a 2 O por enlaces dobres: moléculas O=C=O.',
+  // Transporte, enlace para clase y teclado (v1.3)
+  "Enlace para clase": "Ligazón para a clase",
+  "Copia un enlace que abre la simulación tal como está ahora": "Copia unha ligazón que abre a simulación tal como está agora",
+  "el enlace iónico": "a ligazón iónica",
+  "el enlace covalente": "a ligazón covalente",
+  "el enlace metálico": "a ligazón metálica",
+  "con {s}": "con {s}",
+  "(el enlace hay que formarlo otra vez)": "(a ligazón hai que formala de novo)",
+  "Ninguna partícula elegida": "Ningunha partícula escollida",
+  "Partícula {n} de {t} elegida, con {v} vecinas": "Partícula {n} de {t} escollida, con {v} veciñas",
+  "Hueco {l} vacío": "Oco {l} baleiro",
+  "Hueco {l}: {s}": "Oco {l}: {s}",
+  "Hueco {l} vacío: no hay átomo que mover": "O oco {l} está baleiro: non hai átomo que mover",
+  "{s} pasa al hueco {l}": "{s} pasa ao oco {l}",
+  "A B C o ↑ ↓: en «Los átomos», elegir el hueco; ← → mueven el átomo al hueco vecino; Intro marca el hueco": "A B C ou ↑ ↓: en «Os átomos», escoller o oco; ← → moven o átomo ao oco veciño; Intro marca o oco",
+  "Flechas: en «La celda», girar el cristal (Mayús: más fino); Intro elige una partícula y ver sus vecinas": "Frechas: en «A cela», xirar o cristal (Maiús: máis fino); Intro escolle unha partícula e mostra as súas veciñas",
+  "Flechas: girar el cristal. Intro: elegir una partícula.": "Frechas: xirar o cristal. Intro: escoller unha partícula.",
+  "A, B o C: elegir el hueco. Flechas izquierda y derecha: mover el átomo. Intro: marcar el hueco.": "A, B ou C: escoller o oco. Frechas esquerda e dereita: mover o átomo. Intro: marcar o oco."
 };

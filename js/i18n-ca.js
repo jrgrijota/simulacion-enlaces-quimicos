@@ -790,5 +790,23 @@ window.I18N_CA = {
     'Cada átomo de C está unido a 4 C formando un tetraedro.': 'Cada àtom de C està unit a 4 C i formen un tetràedre.',
     'Cada átomo de C está unido a 3 C formando hexágonos en láminas planas.': 'Cada àtom de C està unit a 3 C i formen hexàgons en làmines planes.',
     'Cada Si está unido a 4 O (tetraedro) y cada O a 2 Si.': 'Cada Si està unit a 4 O (tetràedre) i cada O, a 2 Si.',
-    'Cada C está unido a 2 O por enlaces dobles: moléculas O=C=O.': 'Cada C està unit a 2 O per enllaços dobles: molècules O=C=O.'
+    'Cada C está unido a 2 O por enlaces dobles: moléculas O=C=O.': 'Cada C està unit a 2 O per enllaços dobles: molècules O=C=O.',
+  // Transporte, enlace para clase y teclado (v1.3)
+  "Enlace para clase": "Enllaç per a classe",
+  "Copia un enlace que abre la simulación tal como está ahora": "Copia un enllaç que obre la simulació tal com està ara",
+  "el enlace iónico": "l'enllaç iònic",
+  "el enlace covalente": "l'enllaç covalent",
+  "el enlace metálico": "l'enllaç metàl·lic",
+  "con {s}": "amb {s}",
+  "(el enlace hay que formarlo otra vez)": "(l'enllaç s'ha de tornar a formar)",
+  "Ninguna partícula elegida": "Cap partícula triada",
+  "Partícula {n} de {t} elegida, con {v} vecinas": "Partícula {n} de {t} triada, amb {v} veïnes",
+  "Hueco {l} vacío": "Forat {l} buit",
+  "Hueco {l}: {s}": "Forat {l}: {s}",
+  "Hueco {l} vacío: no hay átomo que mover": "El forat {l} és buit: no hi ha cap àtom per moure",
+  "{s} pasa al hueco {l}": "{s} passa al forat {l}",
+  "A B C o ↑ ↓: en «Los átomos», elegir el hueco; ← → mueven el átomo al hueco vecino; Intro marca el hueco": "A B C o ↑ ↓: a «Els àtoms», triar el forat; ← → mouen l'àtom al forat veí; Intro marca el forat",
+  "Flechas: en «La celda», girar el cristal (Mayús: más fino); Intro elige una partícula y ver sus vecinas": "Fletxes: a «La cel·la», girar el cristall (Maj: més fi); Intro tria una partícula i en mostra les veïnes",
+  "Flechas: girar el cristal. Intro: elegir una partícula.": "Fletxes: girar el cristall. Intro: triar una partícula.",
+  "A, B o C: elegir el hueco. Flechas izquierda y derecha: mover el átomo. Intro: marcar el hueco.": "A, B o C: triar el forat. Fletxes esquerra i dreta: moure l'àtom. Intro: marcar el forat."
 };
