@@ -190,6 +190,8 @@ function setup() {
     cv.elt.setAttribute('aria-label', i18n.t('Escena de enlaces químicos: a la izquierda, la sustancia real; en el círculo, el modelo de sus átomos; a la derecha, lo que pasa. Los mandos están en los botones.'));
     iniciarSelectorTema();
     iniciarEventos(cv.elt);
+    // Pestaña oculta: el bucle se para y no se acumula trabajo
+    document.addEventListener('visibilitychange', () => { if (document.hidden) noLoop(); else loop(); });
     fitCanvas();
     actualizarUI();
 }
@@ -209,17 +211,52 @@ function draw() {
     clear();
     if (!S.pausa) { S.t += Math.min(0.05, deltaTime / 1000); pasos(); }
     limpiarP5();
-    LAY.tarjetas.forEach(t => tarjeta(t));
+    dibujarFondo();
     dibujarSustancia();
     dibujarModelo();
     const e = estadoPanel();
     if (e.tag !== S.tag) { S.tag = e.tag; S.t0Tag = millis(); anunciar({ tag: e.tag, txt: e.msg }); }
     e.t0 = S.t0Tag;
-    panelEstado(LAY.panel.x, LAY.panel.y, LAY.panel.w, LAY.panel.h, e, ESC_MOVIL);
+    dibujarPanel(e);
     comprobarMomentos();
     if (S.sello && millis() - S.sello.t0 < 4500) selloEnlace(LAY.sello.x, LAY.sello.y, S.sello.t, S.sello.sub, S.sello.t0, ESC_MOVIL);
-    dibujarTira();
     actualizarBotonesVivos();
+}
+// ── Capas en caché ────────────────────────────────────────────────────
+// Lo que no cambia de un fotograma a otro (tarjetas, tira de la tabla, cuerpo del panel)
+// se pinta una vez en un lienzo auxiliar y después se copia con un solo drawImage.
+// La clave incluye tema, densidad, tamaño de letra y las fuentes cargadas.
+let FUENTES_GEN = 0;
+if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => { FUENTES_GEN++; });
+const CAPAS = {};
+function capaCache(id, clave, x, y, w, h, pintar) {
+    const d = pixelDensity(), cl = [clave, d, FUENTES_GEN, temaActual(), letraLegible(14), ESC_MOVIL, CV_W, CV_H].join('|');
+    const c = CAPAS[id] || (CAPAS[id] = { cv: document.createElement('canvas'), k: '' });
+    const W = Math.ceil(w * d), H = Math.ceil(h * d);
+    if (c.k !== cl) {
+        if (c.cv.width !== W || c.cv.height !== H) { c.cv.width = W; c.cv.height = H; }
+        const g = c.cv.getContext('2d');
+        g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H);
+        g.setTransform(d, 0, 0, d, -x * d, -y * d);
+        const antes = CTX_FUERA; CTX_FUERA = g;
+        try { pintar(); } finally { CTX_FUERA = antes; }
+        c.k = cl;
+    }
+    drawingContext.drawImage(c.cv, 0, 0, W, H, x, y, W / d, H / d);
+}
+function tarjetaCache(t, radio = 24) {
+    if (THEME.fun) forma(R(t.x, t.y + 5, t.w, t.h, radio), { f: THEME.ink });
+    forma(R(t.x + 1, t.y + 1, t.w - 2, t.h - 2, radio), { f: THEME.cardBg || THEME.panelBg, s: THEME.cardEdge || THEME.border, sw: 1.5 });
+}
+// Tarjetas y tira de la tabla (el modo cambia el rótulo de los ejemplos)
+function dibujarFondo() {
+    capaCache('fondo', S.modo, 0, 0, CV_W, CV_H, () => { LAY.tarjetas.forEach(t => tarjetaCache(t)); dibujarTira(); });
+}
+// Cuerpo del panel en caché (solo cambia con el contenido); la etiqueta, que salta, se dibuja aparte
+function dibujarPanel(e) {
+    const P = LAY.panel, { tag, col, t0, ...resto } = e;
+    capaCache('panel', JSON.stringify(resto), P.x - 4, P.y - 4, P.w + 14, P.h + 14, () => panelEstado(P.x, P.y, P.w, P.h, e, ESC_MOVIL, 'cuerpo'));
+    panelEstado(P.x, P.y, P.w, P.h, e, ESC_MOVIL, 'etiqueta');
 }
 function rotuloModelo() {
     const m = ESC_MOVIL;
@@ -236,7 +273,10 @@ function rotuloModelo() {
 }
 function dibujarModelo() {
     const G = LAY.G;
-    marcoFondo(G.cx, G.cy, G.r, puntoZoom());
+    // El marco (sombra del círculo, rayas y anillo) no cambia de un fotograma a otro: va en caché
+    const zoom = puntoZoom(), z0 = zoom ? Math.floor(Math.min(zoom[0] - 14, G.cx - G.r - 12)) : Math.floor(G.cx - G.r - 12);
+    const y0 = Math.floor(zoom ? Math.min(zoom[1] - 14, G.cy - G.r - 12) : G.cy - G.r - 12), x1 = Math.ceil(G.cx + G.r + 12), y1 = Math.ceil(G.cy + G.r + 12);
+    capaCache('marcoF', JSON.stringify([G, zoom]), z0, y0, x1 - z0, y1 - y0, () => marcoFondo(G.cx, G.cy, G.r, zoom));
     recortar(circ(G.cx, G.cy, G.r), () => {
         if (S.modo === 'metalico') dibujarCapaMetal(G);
         else if (vista3D()) dibujarCelda(G);
@@ -246,7 +286,8 @@ function dibujarModelo() {
     const rot = rotuloModelo();
     let fs = ESC_MOVIL ? 14.5 : 15.5;
     while (fs > 11 && anchoT(rot, { fs, w: 600 }) + 36 > G.r * 1.85) fs -= 0.5;
-    marcoBorde(G.cx, G.cy, G.r, rot, fs, Q.formado && S.modo !== 'metalico');
+    const enlazado = Q.formado && S.modo !== 'metalico', b0 = Math.floor(G.r + 24);
+    capaCache('marcoB', JSON.stringify([G, rot, fs, enlazado]), Math.floor(G.cx) - b0, Math.floor(G.cy) - b0, 2 * b0 + 1, 2 * b0 + 1, () => marcoBorde(G.cx, G.cy, G.r, rot, fs, enlazado));
 }
 function dibujarTira() {
     const t = LAY.tabla, g = geoTabla(), m = ESC_MOVIL;

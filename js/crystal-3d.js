@@ -109,16 +109,18 @@ function drawCrystal3D() {
     const shade = d => map(d, -ext, ext, 1, 0.45, true);
 
     // Aristas de la celda (detrás de todo, discontinuas)
-    const LC = _lineas3D();
-    stroke(LC[0], LC[1], LC[2], 70);
-    strokeWeight(1.2);
-    drawingContext.setLineDash([5, 5]);
+    const LC = _lineas3D(), ctx = drawingContext;
+    ctx.save();
+    ctx.strokeStyle = _rgba(LC, 70 / 255); ctx.lineWidth = 1.2; ctx.lineCap = 'round';
+    ctx.setLineDash([5, 5]);
+    ctx.beginPath();
     for (const [a, b] of sc.edges) {
         const pa = _crystal3DProject(a[0], a[1], a[2], cam);
         const pb = _crystal3DProject(b[0], b[1], b[2], cam);
-        line(pa.sx, pa.sy, pb.sx, pb.sy);
+        ctx.moveTo(pa.sx, pa.sy); ctx.lineTo(pb.sx, pb.sy);
     }
-    drawingContext.setLineDash([]);
+    ctx.stroke();
+    ctx.restore();
 
     // Enlaces y esferas, del fondo hacia delante
     const items = [];
@@ -144,6 +146,8 @@ function drawCrystal3D() {
     items.sort((a, b) => b.depth - a.depth);
 
     const selP = hasSel ? crystal3DProj[crystal3DSelected] : null;
+    ctx.save();
+    ctx.lineCap = 'round';
     for (const it of items) {
         if (it.type === 'bond') {
             const { b } = it;
@@ -151,95 +155,161 @@ function drawCrystal3D() {
             const lit = hasSel && !b.weak && (b.i === crystal3DSelected || b.j === crystal3DSelected);
             const k = shade(it.depth) * it.k;
             if (b.weak) {
-                stroke(LC[0], LC[1], LC[2], (hasSel ? 25 : 90) * k);
-                strokeWeight(1.2 * pa.f);
-                drawingContext.setLineDash([3, 4]);
-                line(pa.sx, pa.sy, pb.sx, pb.sy);
-                drawingContext.setLineDash([]);
+                _lin3D(pa, pb, LC, (hasSel ? 25 : 90) * k, 1.2 * pa.f, [3, 4]);
             } else if (lit) {
-                stroke(251, 191, 36, 230 * it.k); strokeWeight(3.2 * pa.f);
-                _bondLine(pa, pb, b.double);
+                _bondLine(pa, pb, b.double, [251, 191, 36], 230 * it.k, 3.2 * pa.f);
             } else {
-                stroke(LC[0], LC[1], LC[2], (hasSel ? 40 : 150) * k); strokeWeight(2.4 * pa.f);
-                _bondLine(pa, pb, b.double);
+                _bondLine(pa, pb, b.double, LC, (hasSel ? 40 : 150) * k, 2.4 * pa.f);
             }
         } else if (it.type === 'ghost') {
-            stroke(251, 191, 36, 200);
-            strokeWeight(3.2 * it.p.f);
-            line(selP.sx, selP.sy, it.p.sx, it.p.sy);
+            _lin3D(selP, it.p, [251, 191, 36], 200, 3.2 * it.p.f);
             _drawCrystal3DSphere(it.p, it.g.sp, 0.9, 0.35, true);
         } else {
             const dim = hasSel && !inEnv.has(it.i) ? 0.18 : 1;
             _drawCrystal3DSphere(crystal3DProj[it.i], atoms[it.i].sp, shade(it.depth), dim, false);
         }
     }
+    ctx.restore();
 
     // Anillo sobre la partícula elegida
     if (hasSel) {
         const r = sc.species[atoms[crystal3DSelected].sp].r * cam.scale * selP.f;
-        noFill(); stroke(251, 191, 36, 220); strokeWeight(2);
-        drawingContext.setLineDash([4, 3]);
-        circle(selP.sx, selP.sy, r * 2 + 12);
-        drawingContext.setLineDash([]);
+        ctx.save();
+        ctx.strokeStyle = 'rgba(251,191,36,' + (220 / 255).toFixed(3) + ')'; ctx.lineWidth = 2;
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath(); ctx.arc(selP.sx, selP.sy, r + 6, 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
     }
+    // Lo dibujado con el contexto 2D directamente: p5 debe volver a poner sus colores
+    if (typeof limpiarP5 === 'function') limpiarP5();
+}
 
+// Colores y anchos de texto que no cambian entre fotogramas
+const _COLORES3D = new Map();
+function _rgba(c, a) { return `rgba(${c[0]},${c[1]},${c[2]},${a.toFixed(3)})`; }
+function _colorEsp(css) {
+    let c = _COLORES3D.get(css);
+    if (!c) { const col = color(css); c = [red(col), green(col), blue(col)]; _COLORES3D.set(css, c); }
+    return c;
+}
+// Línea con el contexto 2D (alfa en 0..255, como en p5)
+function _lin3D(pa, pb, c, a255, w, dash, dx = 0, dy = 0) {
+    const ctx = drawingContext;
+    ctx.strokeStyle = _rgba(c, Math.max(0, Math.min(1, a255 / 255))); ctx.lineWidth = w;
+    ctx.setLineDash(dash || []);
+    ctx.beginPath(); ctx.moveTo(pa.sx + dx, pa.sy + dy); ctx.lineTo(pb.sx + dx, pb.sy + dy); ctx.stroke();
 }
 
 // Enlace simple o doble (dos líneas paralelas en pantalla)
-function _bondLine(pa, pb, double) {
-    if (!double) { line(pa.sx, pa.sy, pb.sx, pb.sy); return; }
+function _bondLine(pa, pb, double, c, a255, w) {
+    if (!double) { _lin3D(pa, pb, c, a255, w); return; }
     const dx = pb.sx - pa.sx, dy = pb.sy - pa.sy, L = Math.hypot(dx, dy) || 1;
     const o = 2.6 * pa.f, nx = -dy / L * o, ny = dx / L * o;
-    line(pa.sx + nx, pa.sy + ny, pb.sx + nx, pb.sy + ny);
-    line(pa.sx - nx, pa.sy - ny, pb.sx - nx, pb.sy - ny);
+    const ctx = drawingContext;
+    ctx.strokeStyle = _rgba(c, Math.max(0, Math.min(1, a255 / 255))); ctx.lineWidth = w; ctx.setLineDash([]);
+    ctx.beginPath();
+    ctx.moveTo(pa.sx + nx, pa.sy + ny); ctx.lineTo(pb.sx + nx, pb.sy + ny);
+    ctx.moveTo(pa.sx - nx, pa.sy - ny); ctx.lineTo(pb.sx - nx, pb.sy - ny);
+    ctx.stroke();
+}
+
+// Esfera sombreada: gradiente radial y contorno
+function _pintarEsfera(ctx, x, y, r, c, light, alphaK, lw) {
+    const [cR, cG, cB] = c;
+    const g = ctx.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.08, x, y, r);
+    const L = (v, k) => Math.round(Math.min(255, v * k));
+    g.addColorStop(0,    `rgba(${L(cR + 90, light)},${L(cG + 90, light)},${L(cB + 90, light)},${alphaK})`);
+    g.addColorStop(0.55, `rgba(${L(cR, light)},${L(cG, light)},${L(cB, light)},${alphaK})`);
+    g.addColorStop(1,    `rgba(${L(cR * 0.45, light)},${L(cG * 0.45, light)},${L(cB * 0.45, light)},${alphaK})`);
+    ctx.setLineDash([]);
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = `rgba(7,26,43,${0.85 * alphaK})`; ctx.lineWidth = lw; ctx.stroke();
+}
+// Imágenes de esfera por especie, radio (en escalones, en píxeles del dispositivo), luz (en
+// pasos de 1/32) y opacidad: pintar un gradiente por esfera y fotograma era lo más caro de la celda
+const _ESFERAS = new Map(), _ESCALONES = [6, 9, 13, 18, 26, 36, 50, 64];
+let _densEsferas = 0;
+function _spriteEsfera(css, c, light, alphaK, rd) {
+    const d = pixelDensity();
+    if (d !== _densEsferas) { _ESFERAS.clear(); _densEsferas = d; }
+    const b = _ESCALONES.find(v => v >= rd - 0.5);
+    if (!b) return null;
+    const lq = Math.round(light * 32) / 32, aq = Math.round(alphaK * 100) / 100, clave = css + '|' + b + '|' + lq + '|' + aq;
+    let sp = _ESFERAS.get(clave);
+    if (!sp) {
+        if (_ESFERAS.size > 800) _ESFERAS.clear();
+        const N = 2 * (b + 2), cv = document.createElement('canvas');
+        cv.width = cv.height = N;
+        const g = cv.getContext('2d');
+        _pintarEsfera(g, N / 2, N / 2, b, c, lq, aq, Math.max(1, b * 0.09));
+        sp = { cv, b };
+        _ESFERAS.set(clave, sp);
+    }
+    return sp;
 }
 
 function _drawCrystal3DSphere(p, spKey, light, alphaK, ghost) {
     const sp  = crystal3DScene.species[spKey];
-    const col = color(sp.color);
-    const cR = red(col), cG = green(col), cB = blue(col);
+    const [cR, cG, cB] = _colorEsp(sp.color);
     const r  = sp.r * crystal3DCam.scale * p.f;
     const a  = 255 * alphaK;
 
     if (ghost) {
         // Vecino fuera de la región: esfera translúcida con borde discontinuo
-        fill(cR, cG, cB, 70);
-        stroke(cR, cG, cB, 200);
-        strokeWeight(1.2);
-        drawingContext.setLineDash([3, 3]);
-        circle(p.sx, p.sy, r * 2);
-        drawingContext.setLineDash([]);
+        const cg = drawingContext;
+        cg.fillStyle = `rgba(${cR},${cG},${cB},${(70 / 255).toFixed(3)})`;
+        cg.strokeStyle = `rgba(${cR},${cG},${cB},${(200 / 255).toFixed(3)})`;
+        cg.lineWidth = 1.2; cg.setLineDash([3, 3]);
+        cg.beginPath(); cg.arc(p.sx, p.sy, r, 0, Math.PI * 2); cg.fill(); cg.stroke();
+        cg.setLineDash([]);
         return;
     }
 
-    // Esfera con brillo (gradiente radial)
+    // Esfera con brillo (gradiente radial): se dibuja como una imagen ya preparada
     const ctx = drawingContext;
-    const g = ctx.createRadialGradient(p.sx - r * 0.35, p.sy - r * 0.4, r * 0.08, p.sx, p.sy, r);
-    const L = (v, k) => Math.round(Math.min(255, v * k));
-    g.addColorStop(0,    `rgba(${L(cR + 90, light)},${L(cG + 90, light)},${L(cB + 90, light)},${alphaK})`);
-    g.addColorStop(0.55, `rgba(${L(cR, light)},${L(cG, light)},${L(cB, light)},${alphaK})`);
-    g.addColorStop(1,    `rgba(${L(cR * 0.45, light)},${L(cG * 0.45, light)},${L(cB * 0.45, light)},${alphaK})`);
-    noStroke();
-    ctx.fillStyle = g;
-    ctx.beginPath();
-    ctx.arc(p.sx, p.sy, r, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = `rgba(7,26,43,${0.85 * alphaK})`; ctx.lineWidth = Math.max(1, r * 0.09); ctx.stroke();
+    const sprite = _spriteEsfera(sp.color, [cR, cG, cB], light, alphaK, r * pixelDensity());
+    if (sprite) {
+        const q = sprite.cv.width / 2 * r / sprite.b;
+        ctx.drawImage(sprite.cv, p.sx - q, p.sy - q, 2 * q, 2 * q);
+    } else {
+        _pintarEsfera(ctx, p.sx, p.sy, r, [cR, cG, cB], light, alphaK, Math.max(1, r * 0.09));
+    }
 
     // Símbolo (y carga) si la esfera es suficientemente grande
     if (r >= 11 && alphaK > 0.5) {
-        const symSz = constrain(r * 0.62, 9, 16), supSz = symSz * 0.68;
-        textStyle(BOLD);
-        textSize(symSz); const symW = textWidth(sp.sym);
-        textSize(supSz); const supW = sp.sup ? textWidth(sp.sup) : 0;
-        const tX = p.sx - (symW + supW + (sp.sup ? 1 : 0)) / 2;
-        fill(15, 23, 42, a * min(1, light + 0.2));
-        textAlign(LEFT, CENTER);
-        textSize(symSz); text(sp.sym, tX, p.sy);
-        if (sp.sup) { textSize(supSz); text(sp.sup, tX + symW + 1, p.sy - symSz * 0.32); }
-        textStyle(NORMAL);
-        textAlign(CENTER, CENTER);
+        const symSz = Math.round(constrain(r * 0.62, 9, 16) * 2) / 2, aF = a * min(1, light + 0.2) / 255;
+        const tx = _spriteTexto(sp, symSz, aF);
+        ctx.drawImage(tx.cv, p.sx - tx.w / 2, p.sy - tx.h / 2, tx.w, tx.h);
     }
+}
+// Símbolo (con su carga en superíndice) ya dibujado, por especie, tamaño (de medio en medio) y opacidad
+function _spriteTexto(sp, symSz, aF) {
+    const d = pixelDensity();
+    if (d !== _densEsferas) { _ESFERAS.clear(); _densEsferas = d; }
+    const aq = Math.round(aF * 32) / 32, clave = 'T|' + sp.sym + '|' + (sp.sup || '') + '|' + symSz + '|' + aq + '|' + fuenteDib();
+    let t = _ESFERAS.get(clave);
+    if (!t) {
+        if (_ESFERAS.size > 800) _ESFERAS.clear();
+        const supSz = symSz * 0.68, fam = fuenteDib(), cv = document.createElement('canvas');
+        let g = cv.getContext('2d');
+        g.font = `bold ${symSz}px ${fam}`; const symW = g.measureText(sp.sym).width;
+        let supW = 0;
+        if (sp.sup) { g.font = `bold ${supSz}px ${fam}`; supW = g.measureText(sp.sup).width; }
+        const w = Math.ceil(symW + supW + (sp.sup ? 1 : 0)) + 4, h = Math.ceil(symSz * 1.8);
+        cv.width = Math.ceil(w * d); cv.height = Math.ceil(h * d);
+        g = cv.getContext('2d');
+        g.scale(d, d);
+        g.fillStyle = `rgba(15,23,42,${aq})`; g.textBaseline = 'middle'; g.textAlign = 'left';
+        const x0 = (w - (symW + supW + (sp.sup ? 1 : 0))) / 2;
+        g.font = `bold ${symSz}px ${fam}`; g.fillText(sp.sym, x0, h / 2);
+        if (sp.sup) { g.font = `bold ${supSz}px ${fam}`; g.fillText(sp.sup, x0 + symW + 1, h / 2 - symSz * 0.32); }
+        t = { cv, w: cv.width / d, h: cv.height / d };
+        _ESFERAS.set(clave, t);
+    }
+    return t;
 }
 
 // ── Selección del entorno ─────────────────────────────────────

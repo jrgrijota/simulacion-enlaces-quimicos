@@ -7,7 +7,10 @@
 // ═══════════════════════════════════════════════════════════════════
 const INK = CF.ink;
 const rad = (d) => d * Math.PI / 180;
-const circ = (x, y, r) => E(x, y, r, r);
+// Círculo como Path2D directo (no como texto SVG): los círculos de los electrones cambian de sitio
+// en cada fotograma y memorizarlos como trazados SVG solo llenaría la caché. Empieza por la
+// izquierda y gira en sentido antihorario, igual que E(), para que las rayas se vean igual.
+const circ = (x, y, r) => { const p = new Path2D(); p.arc(x, y, r, Math.PI, 3 * Math.PI, false); p.closePath(); return p; };
 
 // Colores de los elementos (convenio CPK de los modelos de química)
 const EL_COL = {
@@ -388,13 +391,47 @@ function marcoBorde(cx, cy, r, rotulo, fs, enlazado) {
         T(cx, cy + r + 5.5, rotulo, { fs, w: 600, a: 'middle', c: THEME.text });
     }
 }
+// ── Sprites ──────────────────────────────────────────────────────────
+// Los átomos, iones y electrones se repiten decenas de veces por fotograma y no cambian de
+// aspecto, solo de sitio: cada uno se pinta una vez en un lienzo pequeño y después se copia.
+// pintar(0, 0) dibuja el objeto centrado en el origen; rad es la mitad del lado (con margen).
+const SPRITES = new Map();
+let spritesMarca = '';
+function dibujarSprite(clave, rad, x, y, pintar, op = 1) {
+    const d = pixelDensity(), marca = [d, FUENTES_GEN, temaActual(), letraLegible(14)].join('|');
+    if (marca !== spritesMarca) { SPRITES.clear(); spritesMarca = marca; }
+    let sp = SPRITES.get(clave);
+    if (!sp) {
+        if (SPRITES.size > 400) SPRITES.clear();
+        const cv = document.createElement('canvas'), N = Math.ceil(2 * rad * d), g = cv.getContext('2d');
+        cv.width = cv.height = N;
+        g.setTransform(d, 0, 0, d, N / 2, N / 2);
+        const antes = CTX_FUERA; CTX_FUERA = g;
+        try { pintar(0, 0); } finally { CTX_FUERA = antes; }
+        sp = { cv, lado: N / d };
+        SPRITES.set(clave, sp);
+    }
+    const ctx = cx2(), a0 = ctx.globalAlpha;
+    if (op !== 1) ctx.globalAlpha = a0 * op;
+    ctx.drawImage(sp.cv, x - sp.lado / 2, y - sp.lado / 2, sp.lado, sp.lado);
+    ctx.globalAlpha = a0;
+}
+const q1 = (v) => Math.round(v * 10) / 10;       // posiciones y radios en décimas: la clave de los sprites
 function electron(x, y, r = 6, anillo, op = 1) {
-    forma(circ(x, y, r + 3), { f: CF.elec, op: 0.18 * op });
-    grad(circ(x, y, r), 'pE', [x - r, y - r, 2 * r, 2 * r], { s: INK, sw: 1.5, op });
+    r = q1(r);
+    dibujarSprite('e|' + r + '|' + (anillo ? 1 : 0), r + 9, x, y, (cx, cy) => electronDib(cx, cy, r, anillo), op);
+}
+function electronDib(x, y, r, anillo) {
+    forma(circ(x, y, r + 3), { f: CF.elec, op: 0.18 });
+    grad(circ(x, y, r), 'pE', [x - r, y - r, 2 * r, 2 * r], { s: INK, sw: 1.5 });
     if (anillo) forma(circ(x, y, r + 6), { s: CF.cam, sw: 2, dash: [3, 3] });
 }
 // Núcleo con el símbolo (y la carga del ion como superíndice)
 function nucleoAtomo(cx, cy, k, rn, q, fs) {
+    rn = q1(rn); fs = q1(fs);
+    dibujarSprite(`n|${k}|${rn}|${q}|${fs}`, rn + 9, cx, cy, (x, y) => nucleoDib(x, y, k, rn, q, fs));
+}
+function nucleoDib(cx, cy, k, rn, q, fs) {
     const [c, d] = EL_COL[k] || ['#ccd', '#889'];
     forma(circ(cx + 1.5, cy + 2.5, rn), { f: INK, op: 0.5 });
     GR._n = ['r', [0.36, 0.3, 0.8], [[0, 'rgba(255,255,255,.85)'], [0.28, c], [1, d]]];
@@ -423,6 +460,10 @@ function pastilla(cx, y, txt, est, rot) {
 }
 // Ion de la red (capa iónica): esfera con su carga
 function ionRed(x, y, r, sym, q) {
+    r = q1(r);
+    dibujarSprite(`i|${sym}|${r}|${q}`, r + 9, x, y, (cx, cy) => ionRedDib(cx, cy, r, sym, q));
+}
+function ionRedDib(x, y, r, sym, q) {
     const [c, d] = EL_COL[sym] || ['#ccd', '#889'];
     forma(circ(x + 1.5, y + 2, r), { f: INK, op: 0.5 });
     GR._n = ['r', [0.36, 0.3, 0.8], [[0, 'rgba(255,255,255,.85)'], [0.28, c], [1, d]]];
@@ -432,6 +473,10 @@ function ionRed(x, y, r, sym, q) {
 }
 // Catión del metal (con su símbolo y carga)
 function cationMetal(x, y, sym, q, r = 21) {
+    r = q1(r);
+    dibujarSprite(`m|${sym}|${r}|${q}`, r + 9, x, y, (cx, cy) => cationMetalDib(cx, cy, sym, q, r));
+}
+function cationMetalDib(x, y, sym, q, r) {
     const [c, d] = EL_COL[sym] || EL_COL.Al;
     forma(circ(x + 1.5, y + 2.5, r), { f: INK, op: 0.5 });
     GR._n = ['r', [0.36, 0.3, 0.8], [[0, 'rgba(255,255,255,.85)'], [0.28, c], [1, d]]];
@@ -443,16 +488,13 @@ function cationMetal(x, y, sym, q, r = 21) {
 
 // ═════════ PANEL DE ESTADO ═════════
 // e = { tag, col, t0, msg, formula, iones, tipo, filas: [[a, b, ok]], nota: [] }
-function panelEstado(x, y, w, h, e, m) {
+// parte: 'cuerpo' (todo menos la etiqueta, que da un salto y se dibuja aparte) o 'etiqueta'
+function panelEstado(x, y, w, h, e, m, parte) {
     const ink = tinta();
+    const px = x + (m ? 20 : 24), iw = w - (m ? 40 : 48);
+    if (parte === 'etiqueta') return etiquetaPanel(x, y, e, px);
     forma(R(x + 4, y + 5, w, h, 20), { f: ink, op: THEME.fun ? 0.55 : 0 });
     forma(R(x, y, w, h, 20), { f: THEME.pillBg, s: THEME.cardEdge || THEME.border, sw: 1.5 });
-    const px = x + (m ? 20 : 24), iw = w - (m ? 40 : 48);
-    const tw = anchoT(e.tag, { fs: 16.5, w: 700 }) + 40, s = salto(e.t0 || 0);
-    const ctx = cx2(); ctx.save(); ctx.translate(px + tw / 2, y + 39); ctx.scale(s, s);
-    pildora(-tw / 2, -17, tw, 34, e.col, ink, 2.5);
-    T(0, 6, e.tag, { fs: 16.5, w: 700, a: 'middle', c: CF.ink });
-    ctx.restore();
     const fs = m ? 16.5 : 17.5, lh = fs + 7.5;
     const lineas = partirTexto(e.msg, iw, { fs });
     lineas.slice(0, 5).forEach((l, i) => T(px, y + 90 + i * lh, l, { fs, c: THEME.text }));
@@ -473,6 +515,14 @@ function panelEstado(x, y, w, h, e, m) {
         linea(`M${px} ${ry - 8} H${px + iw}`, THEME.border, 1, 0.6);
         partirTexto(e.nota.join(' '), iw, { fs: 15, sys: true }).slice(0, Math.max(1, Math.floor((y + h - ry - 10) / 21))).forEach((l, i) => T(px, ry + 17 + i * 21, l, { fs: 15, c: THEME.textDim, sys: true }));
     }
+    if (parte !== 'cuerpo') etiquetaPanel(x, y, e, px);
+}
+function etiquetaPanel(x, y, e, px) {
+    const ink = tinta(), tw = anchoT(e.tag, { fs: 16.5, w: 700 }) + 40, s = salto(e.t0 || 0);
+    const ctx = cx2(); ctx.save(); ctx.translate(px + tw / 2, y + 39); ctx.scale(s, s);
+    pildora(-tw / 2, -17, tw, 34, e.col, ink, 2.5);
+    T(0, 6, e.tag, { fs: 16.5, w: 700, a: 'middle', c: CF.ink });
+    ctx.restore();
 }
 function partirTexto(txt, w, o) {
     const pal = pegarUnidades(String(txt || '')).split(' '), out = []; let cur = '';
