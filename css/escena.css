@@ -108,13 +108,15 @@ body.theme-contrast .celda-pt.metal, body.theme-contrast .celda-pt.nometal { box
 .botones-sup #btn-retos { order: 1; }
 .botones-sup .sc-sello {
     order: 2; position: static !important; transform: none !important; opacity: 1;
-    height: 40px; box-sizing: border-box; padding: 0 14px 0 10px; gap: 7px;
+    height: 40px; box-sizing: border-box; padding: 0 6px 0 4px; gap: 2px;
     border-radius: 999px; border: 1.5px solid var(--line); background: var(--panel);
     box-shadow: 0 3px 0 var(--boton-sombra); color: var(--title);
     font: 600 .9rem var(--font-fun); backdrop-filter: none; -webkit-backdrop-filter: none;
 }
 .botones-sup .sc-sello:hover, .botones-sup .sc-sello:focus-visible { border-color: var(--accent); }
-.botones-sup .sc-sello svg { width: 18px; height: 18px; }
+.botones-sup .sc-sello .sc-web svg { width: 18px; height: 18px; }
+.botones-sup .sc-sello .sc-red { width: 30px; height: 30px; }
+.botones-sup .sc-sello .sc-red svg { width: 17px; height: 17px; }
 .botones-sup #btn-pantalla { order: 3; color: var(--muted); }
 .botones-sup #btn-pantalla:hover, .botones-sup #btn-pantalla[aria-pressed="true"] { color: var(--accent); }
 .botones-sup #theme-btn { order: 4; }
@@ -138,14 +140,14 @@ body.cabecera-una-fila .transporte .boton-play .txt-l { display: none; }
 /* Cabecera en una fila entre 1400 y 1700 px: con la reproducción y el enlace no cabe todo
    a lo ancho; el sello y «Retos» se quedan en icono para dejar sitio a la frase guía */
 @media (max-width: 1700px) {
-    body.cabecera-una-fila .botones-sup .sc-sello { width: 40px; padding: 0; justify-content: center; }
+    body.cabecera-una-fila .botones-sup .sc-sello { padding: 0 4px 0 0; }
     body.cabecera-una-fila .botones-sup .sc-sello span { display: none; }
     body.cabecera-una-fila #btn-retos { min-width: 40px; width: 40px; padding: 0; }
     body.cabecera-una-fila #btn-retos .btn-retos-txt { display: none; }
     body.cabecera-una-fila .transporte .carril.ritmo .carril-btn { min-width: 32px; padding: 0 5px; }
 }
 @media (max-width: 1250px) {
-    .botones-sup .sc-sello { width: 40px; padding: 0; justify-content: center; }
+    .botones-sup .sc-sello { padding: 0 4px 0 0; }
     .botones-sup .sc-sello span { display: none; }
 }
 @media (max-width: 760px) {
