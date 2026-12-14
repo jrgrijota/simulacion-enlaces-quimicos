@@ -13,8 +13,8 @@ const may = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 // fuera del español, mayúscula al empezar cada frase (los nombres de elementos van en minúscula)
 function pulir(s) {
     if (typeof s !== 'string' || i18n.lang === 'es') return s;
-    if (i18n.lang === 'ca') s = s.replace(/\b(El|el|Del|del|Al|al) (hidrogen|oxigen|alumini)\b/g, (m, a, n) => ({ el: "l'", del: "de l'", al: "a l'" }[a.toLowerCase()]) .replace(/^./, c => a[0] === a[0].toUpperCase() ? c.toUpperCase() : c) + n);
-    if (i18n.lang === 'ca') s = s.replace(/\b(de|De) (hidrogen|oxigen|alumini)\b/g, (m, d, n) => d + "'" + n).replace(/\bde'/g, "d'");
+    if ((i18n.lang === 'ca' || i18n.lang === 'va')) s = s.replace(/\b(El|el|Del|del|Al|al) (hidrogen|oxigen|alumini)\b/g, (m, a, n) => ({ el: "l'", del: "de l'", al: "a l'" }[a.toLowerCase()]) .replace(/^./, c => a[0] === a[0].toUpperCase() ? c.toUpperCase() : c) + n);
+    if ((i18n.lang === 'ca' || i18n.lang === 'va')) s = s.replace(/\b(de|De) (hidrogen|oxigen|alumini)\b/g, (m, d, n) => d + "'" + n).replace(/\bde'/g, "d'");
     return s.replace(/(^|[.!?] )([a-zà-ÿ])/g, (m, a, c) => a + c.toUpperCase());
 }
 
