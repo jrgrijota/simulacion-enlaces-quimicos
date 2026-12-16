@@ -577,7 +577,7 @@ function iniciarEventos(cv) {
         if (S.drag) { S.drag.x = p.x; S.drag.y = p.y; if (e.cancelable) e.preventDefault(); return; }
         if (S.arrastreAt) { S.arrastreAt.x = p.x; S.arrastreAt.y = p.y; if (e.cancelable) e.preventDefault(); return; }
         if (crystal3DDrag) { crystal3DMouseDragged(p.x, p.y); if (e.cancelable) e.preventDefault(); return; }
-        if (!e.touches) cv.style.cursor = (vista3D() && Math.hypot(p.x - LAY.G.cx, p.y - LAY.G.cy) < LAY.G.r) ? 'grab' : (S.vista === 'atomos' && (electronEn(p) || nucleoEn(p))) ? 'grab' : '';
+        if (!e.touches) cv.style.cursor = (vista3D() && Math.hypot(p.x - LAY.G.cx, p.y - LAY.G.cy) < LAY.G.r) ? 'pointer' : (S.vista === 'atomos' && (electronEn(p) || nucleoEn(p))) ? 'pointer' : '';
     };
     const soltar = (e) => {
         if (S.drag) {
