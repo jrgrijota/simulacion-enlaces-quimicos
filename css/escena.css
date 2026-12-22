@@ -117,6 +117,7 @@ body.theme-contrast .celda-pt.metal, body.theme-contrast .celda-pt.nometal { box
 .botones-sup .sc-sello .sc-web svg { width: 18px; height: 18px; }
 .botones-sup .sc-sello .sc-red { width: 30px; height: 30px; }
 .botones-sup .sc-sello .sc-red svg { width: 17px; height: 17px; }
+.botones-sup .sc-sello .sc-red[href*="x.com"] svg { width: 15px; height: 15px; }
 .botones-sup #btn-pantalla { order: 3; color: var(--muted); }
 .botones-sup #btn-pantalla:hover, .botones-sup #btn-pantalla[aria-pressed="true"] { color: var(--accent); }
 .botones-sup #theme-btn { order: 4; }
