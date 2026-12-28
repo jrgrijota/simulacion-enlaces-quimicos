@@ -1,5 +1,10 @@
 // Traducciones al catalán de la interfaz (se usan con ?lang=ca; ver js/i18n.js)
 window.I18N_CA = {
+  // Pestañas del móvil girado
+  "Experimento": "Experiment",
+  "Explicación": "Explicació",
+  "Qué se ve": "Què es veu",
+  "Átomos": "Àtoms",
     // ── Página y barra lateral (index.html) ──
     'Enlaces Químicos': 'Enllaços Químics',
     'Modelo de Bohr · Enlace Iónico': 'Model de Bohr · Enllaç Iònic',

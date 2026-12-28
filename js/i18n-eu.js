@@ -1,5 +1,10 @@
 // Interfazaren euskarazko itzulpenak (?lang=eu erabiltzean; ikusi js/i18n.js)
 window.I18N_EU = {
+  // Pestañas del móvil girado
+  "Experimento": "Esperimentua",
+  "Explicación": "Azalpena",
+  "Qué se ve": "Zer ikusten da",
+  "Átomos": "Atomoak",
     // ── Página y barra lateral (index.html) ──
     'Enlaces Químicos': 'Lotura kimikoak',
     'Modelo de Bohr · Enlace Iónico': 'Bohrren eredua · Lotura ionikoa',

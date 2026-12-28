@@ -1,5 +1,10 @@
 // Traducciones al inglés (británico) de la interfaz. Ver js/i18n.js.
 window.I18N_EN = {
+  // Pestañas del móvil girado
+  "Experimento": "Experiment",
+  "Explicación": "Explanation",
+  "Qué se ve": "What you see",
+  "Átomos": "Atoms",
     // ── Página y barra lateral (index.html) ──
     'Enlaces Químicos': 'Chemical Bonding',
     'Modelo de Bohr · Enlace Iónico': 'Bohr model · Ionic bonding',
