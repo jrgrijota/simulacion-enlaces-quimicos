@@ -1,6 +1,7 @@
 // Traducciones al catalán de la interfaz (se usan con ?lang=ca; ver js/i18n.js)
 window.I18N_CA = {
   // Pestañas del móvil girado
+  "Ejemplos": "Exemples",
   "Experimento": "Experiment",
   "Explicación": "Explicació",
   "Qué se ve": "Què es veu",
