@@ -1,5 +1,10 @@
 // Traducciones al gallego de la interfaz (se usan con ?lang=gl; ver js/i18n.js)
 window.I18N_GL = {
+  // Pestañas del móvil girado
+  "Experimento": "Experimento",
+  "Explicación": "Explicación",
+  "Qué se ve": "Que se ve",
+  "Átomos": "Átomos",
     // ── Página y barra lateral (index.html) ──
     'Enlaces Químicos': 'Enlaces químicos',
     'Modelo de Bohr · Enlace Iónico': 'Modelo de Bohr · Enlace Iónico',

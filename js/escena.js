@@ -519,6 +519,7 @@ function colocarCabecera() {
 // Encaje de la escena (sustituye al de arranque-comun.js): el sello va en la
 // cabecera, así que debajo de la escena solo se deja un margen pequeño
 function ajustarEscena(cv) {
+    if (esApaisadoBajo()) { encajarEscena(cv, CV_W, CV_H, ESC_MOVIL); return; }   // móvil girado (vistas): el común
     const esc = $('escena'), main = esc.parentElement, cs = getComputedStyle(main);
     const w = main.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
     let s = w / CV_W;
@@ -702,3 +703,12 @@ function iniciarEventos(cv) {
         i18n.t('A B C o ↑ ↓: en «Los átomos», elegir el hueco; ← → mueven el átomo al hueco vecino; Intro marca el hueco'),
         i18n.t('Flechas: en «La celda», girar el cristal (Mayús: más fino); Intro elige una partícula y ver sus vecinas')]);
 }
+
+// ── Móvil girado (escena-comun v1.6) ─────────────────────────────
+// Lo principal, entero y grande; lo demás, en pestañas (rectángulos en unidades del lienzo de escritorio)
+window.LETRA_APAISADO = true;
+window.VISTAS_APAISADO = [
+    { nombre: 'Experimento', x: 0, y: 0, w: 890, h: 546 },
+    { nombre: 'Explicación', x: 890, y: 14, w: 440, h: 512 },
+    { nombre: 'Átomos', x: 0, y: 546, w: 1330, h: 134, letra: false },
+];
