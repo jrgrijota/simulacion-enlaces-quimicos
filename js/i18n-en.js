@@ -1,6 +1,7 @@
 // Traducciones al inglés (británico) de la interfaz. Ver js/i18n.js.
 window.I18N_EN = {
   // Pestañas del móvil girado
+  "Ejemplos": "Examples",
   "Experimento": "Experiment",
   "Explicación": "Explanation",
   "Qué se ve": "What you see",

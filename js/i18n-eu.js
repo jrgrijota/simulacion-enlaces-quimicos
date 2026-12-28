@@ -1,6 +1,7 @@
 // Interfazaren euskarazko itzulpenak (?lang=eu erabiltzean; ikusi js/i18n.js)
 window.I18N_EU = {
   // Pestañas del móvil girado
+  "Ejemplos": "Adibideak",
   "Experimento": "Esperimentua",
   "Explicación": "Azalpena",
   "Qué se ve": "Zer ikusten da",

@@ -1,6 +1,7 @@
 // Traducciones al gallego de la interfaz (se usan con ?lang=gl; ver js/i18n.js)
 window.I18N_GL = {
   // Pestañas del móvil girado
+  "Ejemplos": "Exemplos",
   "Experimento": "Experimento",
   "Explicación": "Explicación",
   "Qué se ve": "Que se ve",
